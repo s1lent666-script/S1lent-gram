@@ -44,8 +44,10 @@ public final class PluginRuntime {
 
     public func start(pluginID: String) throws {
         guard let context = contexts[pluginID] else { return }
-        let api = context.objectForKeyedSubscript("RedGram") ?? JSValue(undefinedIn: context)
-        try invokeLifecycle(pluginID: pluginID, method: "onStart", arguments: [api as Any])
+        guard let api = context.objectForKeyedSubscript("RedGram") else {
+            throw PluginError.scriptFailed("Не удалось создать API плагина.")
+        }
+        try invokeLifecycle(pluginID: pluginID, method: "onStart", arguments: [api])
     }
 
     public func stop(pluginID: String) throws {
