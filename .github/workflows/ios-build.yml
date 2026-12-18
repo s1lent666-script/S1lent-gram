@@ -14,6 +14,7 @@ concurrency:
 jobs:
   build:
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -28,17 +29,6 @@ jobs:
 
       - name: Generate Xcode project
         run: xcodegen generate
-
-      - name: Build for iOS Simulator
-        run: |
-          xcodebuild \
-            -project S1lentGram.xcodeproj \
-            -scheme S1lentGram \
-            -sdk iphonesimulator \
-            -configuration Debug \
-            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
-            CODE_SIGNING_ALLOWED=NO \
-            build
 
       - name: Build unsigned iPhone app
         run: |
