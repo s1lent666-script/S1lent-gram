@@ -60,10 +60,7 @@ public struct RedGramPluginSettingsView: View {
 
     private func binding(for setting: RedGramPluginSetting) -> Binding<String> {
         Binding(
-            get: {
-                let current = store.settingValue(for: plugin.id, key: setting.id)
-                return current.isEmpty ? setting.defaultValue : current
-            },
+            get: { store.settingValue(for: plugin.id, key: setting.id) },
             set: { store.setSettingValue($0, for: plugin.id, key: setting.id) }
         )
     }
