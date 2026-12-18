@@ -27,8 +27,8 @@ public final class PluginRuntime {
         let logBlock: @convention(block) (String) -> Void = { message in
             NSLog("[SilentGram plugin] %@", message)
         }
-        context.setObject(logBlock, forKeyedSubscript: "redGramHostLog" as NSString)
-        context.evaluateScript("var SilentGram = { log: function(message) { redGramHostLog(String(message)); }, settings: {} };")
+        context.setObject(logBlock, forKeyedSubscript: "silentGramHostLog" as NSString)
+        context.evaluateScript("var SilentGram = { log: function(message) { silentGramHostLog(String(message)); }, settings: {} };")
         let settingsData = try JSONSerialization.data(withJSONObject: settings, options: [.sortedKeys])
         guard let settingsJSON = String(data: settingsData, encoding: .utf8) else {
             throw PluginError.invalidManifest
