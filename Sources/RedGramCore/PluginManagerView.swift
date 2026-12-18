@@ -7,6 +7,7 @@ public struct RedGramPluginManagerView: View {
     @State private var isImporterPresented = false
     @State private var errorMessage: String?
     @State private var storeErrorMessage: String?
+    @State private var selectedPlugin: RedGramPlugin?
 
     public init(store: PluginStore, accentColor: Color = .red) { self.store = store; self.accentColor = accentColor }
 
@@ -37,6 +38,15 @@ public struct RedGramPluginManagerView: View {
                                     .font(.caption).foregroundStyle(.secondary).lineLimit(2)
                             }
                             Spacer()
+                            if !plugin.settings.isEmpty {
+                                Button {
+                                    selectedPlugin = plugin
+                                } label: {
+                                    Image(systemName: "gearshape")
+                                        .foregroundStyle(accentColor)
+                                }
+                                .accessibilityLabel("Настройки плагина \(plugin.name)")
+                            }
                             Toggle(plugin.name, isOn: Binding(
                                 get: { plugin.isEnabled },
                                 set: { store.setEnabled($0, for: plugin.id) }
@@ -66,6 +76,16 @@ public struct RedGramPluginManagerView: View {
             allowsMultipleSelection: false,
             onCompletion: handleImport
         )
+        .sheet(item: $selectedPlugin) { plugin in
+            NavigationStack {
+                RedGramPluginSettingsView(plugin: plugin, store: store)
+                    .toolbar {
+                        ToolbarItem(placement: .navigationBarTrailing) {
+                            Button("Готово") { selectedPlugin = nil }
+                        }
+                    }
+            }
+        }
         .onChange(of: store.lastError) { newValue in
             if let newValue { storeErrorMessage = newValue }
         }
