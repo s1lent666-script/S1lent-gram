@@ -6,6 +6,7 @@ public struct RedGramPluginManagerView: View {
     private let accentColor: Color
     @State private var isImporterPresented = false
     @State private var errorMessage: String?
+    @State private var storeErrorMessage: String?
 
     public init(store: PluginStore, accentColor: Color = .red) { self.store = store; self.accentColor = accentColor }
 
@@ -65,13 +66,16 @@ public struct RedGramPluginManagerView: View {
             allowsMultipleSelection: false,
             onCompletion: handleImport
         )
-        .alert("Не удалось установить плагин", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
+        .onChange(of: store.lastError) { newValue in
+            if let newValue { storeErrorMessage = newValue }
+        }
+        .alert("Ошибка плагина", isPresented: Binding(
+            get: { errorMessage != nil || storeErrorMessage != nil },
+            set: { if !$0 { errorMessage = nil; storeErrorMessage = nil } }
         )) {
             Button("ОК", role: .cancel) { errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "Неизвестная ошибка")
+            Text(errorMessage ?? storeErrorMessage ?? "Неизвестная ошибка")
         }
         .tint(.red)
     }
