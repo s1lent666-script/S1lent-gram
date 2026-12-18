@@ -16,16 +16,48 @@ public struct RedGramPlugin: Identifiable, Codable, Equatable {
     }
 }
 
+public struct RedGramPluginPackage: Codable {
+    public let manifest: RedGramPlugin
+    public let source: String
+
+    public init(manifest: RedGramPlugin, source: String) {
+        self.manifest = manifest
+        self.source = source
+    }
+
+    public static func decode(_ data: Data) throws -> RedGramPluginPackage {
+        let package: RedGramPluginPackage
+        do {
+            package = try JSONDecoder().decode(RedGramPluginPackage.self, from: data)
+        } catch {
+            throw PluginError.invalidManifest
+        }
+        let idIsValid = !package.manifest.id.isEmpty &&
+            package.manifest.id.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
+        guard idIsValid,
+              !package.manifest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              !package.manifest.version.isEmpty,
+              !package.source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw PluginError.invalidManifest
+        }
+        return package
+    }
+}
+
 public enum PluginError: Error, LocalizedError {
     case invalidManifest
+    case duplicatePlugin
     case javascriptUnavailable
     case scriptFailed(String)
+    case couldNotSave
 
     public var errorDescription: String? {
         switch self {
-        case .invalidManifest: return "The plugin manifest is invalid."
-        case .javascriptUnavailable: return "JavaScriptCore is unavailable on this platform."
+        case .invalidManifest: return "Файл .plugin имеет неверный формат."
+        case .duplicatePlugin: return "Плагин с таким идентификатором уже установлен."
+        case .javascriptUnavailable: return "JavaScriptCore недоступен на этой платформе."
         case .scriptFailed(let message): return message
+        case .couldNotSave: return "Не удалось сохранить файл плагина."
         }
     }
 }
