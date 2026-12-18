@@ -57,7 +57,7 @@ public struct S1lentGramSettingsView: View {
                         Button("Сбросить шрифт") {
                             appearance.customFontName = nil
                         }
-                        .foregroundStyle(.red)
+                        .foregroundStyle(appearance.accentColor)
                     } else {
                         Text("Используется системный шрифт.")
                             .foregroundStyle(.secondary)
