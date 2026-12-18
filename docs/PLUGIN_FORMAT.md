@@ -22,7 +22,7 @@ A `.plugin` file is a single UTF-8 JSON document with a manifest and JavaScript 
 
 ## Manifest fields
 
-- `manifest.id` is a unique identifier without whitespace.
+- `manifest.id` is a unique identifier containing only ASCII letters, digits, dots, underscores, and hyphens. The values `.` and `..` are rejected.
 - `name`, `version`, and `description` are display metadata.
 - `isEnabled` is optional and defaults to `true`.
 - `settings` is optional. Each setting has a unique `id`, a visible `title`, a `kind`, and an optional `defaultValue`. If omitted, text defaults to an empty string, toggles to `"false"`, and selects to their first option.
