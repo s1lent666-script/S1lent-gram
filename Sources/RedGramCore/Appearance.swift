@@ -56,7 +56,8 @@ public final class RedGramAppearance: ObservableObject {
 
         var error: Unmanaged<CFError>?
         guard CTFontManagerRegisterFontsForURL(destination as CFURL, .process, &error) else {
-            throw error?.takeRetainedValue() ?? FontInstallError.registrationFailed as CFError
+            if let error { throw error.takeRetainedValue() as Error }
+            throw FontInstallError.registrationFailed
         }
         let descriptor = CTFontManagerCreateFontDescriptorsFromURL(destination as CFURL) as? [CTFontDescriptor]
         guard let descriptor = descriptor?.first,
