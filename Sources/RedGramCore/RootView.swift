@@ -10,14 +10,14 @@ public struct S1lentGramRootView: View {
     @MainActor
     public init(
         chats: [S1lentGramChat] = [],
-        pluginStore: PluginStore = PluginStore(),
-        appearance: S1lentGramAppearance = S1lentGramAppearance(),
-        telegramSession: S1lentGramTelegramSession = S1lentGramTelegramSession()
+        pluginStore: PluginStore? = nil,
+        appearance: S1lentGramAppearance? = nil,
+        telegramSession: S1lentGramTelegramSession? = nil
     ) {
         self.chats = chats
-        _pluginStore = StateObject(wrappedValue: pluginStore)
-        _appearance = StateObject(wrappedValue: appearance)
-        _telegramSession = StateObject(wrappedValue: telegramSession)
+        _pluginStore = StateObject(wrappedValue: pluginStore ?? PluginStore())
+        _appearance = StateObject(wrappedValue: appearance ?? S1lentGramAppearance())
+        _telegramSession = StateObject(wrappedValue: telegramSession ?? S1lentGramTelegramSession())
     }
 
     public var body: some View {
