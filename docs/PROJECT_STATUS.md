@@ -1,4 +1,4 @@
-# S1lent-gram / RedGram
+# S1lent-gram / SilentGram
 
 ## Project status
 
