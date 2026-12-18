@@ -1,22 +1,56 @@
 import Foundation
 
+public struct RedGramPluginSetting: Identifiable, Codable, Equatable {
+    public enum Kind: String, Codable {
+        case text
+        case toggle
+        case select
+    }
+
+    public let id: String
+    public let title: String
+    public let kind: Kind
+    public let defaultValue: String
+    public let options: [String]
+
+    public init(id: String, title: String, kind: Kind, defaultValue: String = "", options: [String] = []) {
+        self.id = id
+        self.title = title
+        self.kind = kind
+        self.defaultValue = defaultValue
+        self.options = options
+    }
+}
+
 public struct RedGramPlugin: Identifiable, Codable, Equatable {
     public let id: String
     public let name: String
     public let version: String
     public let description: String
     public var isEnabled: Bool
+    public var settings: [RedGramPluginSetting]
+    public var settingValues: [String: String]
 
-    public init(id: String, name: String, version: String, description: String, isEnabled: Bool = true) {
+    public init(
+        id: String,
+        name: String,
+        version: String,
+        description: String,
+        isEnabled: Bool = true,
+        settings: [RedGramPluginSetting] = [],
+        settingValues: [String: String] = [:]
+    ) {
         self.id = id
         self.name = name
         self.version = version
         self.description = description
         self.isEnabled = isEnabled
+        self.settings = settings
+        self.settingValues = settingValues
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, version, description, isEnabled
+        case id, name, version, description, isEnabled, settings, settingValues
     }
 
     public init(from decoder: Decoder) throws {
@@ -26,6 +60,8 @@ public struct RedGramPlugin: Identifiable, Codable, Equatable {
         version = try values.decode(String.self, forKey: .version)
         description = try values.decodeIfPresent(String.self, forKey: .description) ?? ""
         isEnabled = try values.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+        settings = try values.decodeIfPresent([RedGramPluginSetting].self, forKey: .settings) ?? []
+        settingValues = try values.decodeIfPresent([String: String].self, forKey: .settingValues) ?? [:]
     }
 }
 
@@ -47,7 +83,16 @@ public struct RedGramPluginPackage: Codable {
         }
         let idIsValid = !package.manifest.id.isEmpty &&
             package.manifest.id.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
+        let settingIDs = package.manifest.settings.map(\.id)
+        let settingsAreValid = settingIDs.allSatisfy {
+            !$0.isEmpty && $0.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
+        } && Set(settingIDs).count == settingIDs.count &&
+            package.manifest.settings.allSatisfy { setting in
+                !setting.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+                (setting.kind != .select || !setting.options.isEmpty)
+            }
         guard idIsValid,
+              settingsAreValid,
               !package.manifest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !package.manifest.version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !package.source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
