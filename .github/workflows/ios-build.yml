@@ -28,8 +28,8 @@ jobs:
       - name: Build for iOS Simulator
         run: |
           xcodebuild \
-            -project RedGram.xcodeproj \
-            -scheme RedGram \
+            -project S1lentGram.xcodeproj \
+            -scheme S1lentGram \
             -sdk iphonesimulator \
             -configuration Debug \
             CODE_SIGNING_ALLOWED=NO \
