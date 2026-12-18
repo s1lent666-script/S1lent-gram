@@ -89,31 +89,74 @@ public struct S1lentGramPluginPackage: Codable {
     }
 
     public static func decode(_ data: Data) throws -> S1lentGramPluginPackage {
+        // Keep imported packages small enough to avoid excessive memory use during decoding.
+        guard data.count <= 1_048_576 else { throw PluginError.invalidManifest }
+
         let package: S1lentGramPluginPackage
         do {
             package = try JSONDecoder().decode(S1lentGramPluginPackage.self, from: data)
         } catch {
             throw PluginError.invalidManifest
         }
+
+        let manifest = package.manifest
         let allowedIDCharacters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
-        let idIsValid = !package.manifest.id.isEmpty &&
-            package.manifest.id != "." &&
-            package.manifest.id != ".." &&
-            package.manifest.id.rangeOfCharacter(from: allowedIDCharacters.inverted) == nil
-        let settingIDs = package.manifest.settings.map(\.id)
-        let settingsAreValid = settingIDs.allSatisfy {
-            !$0.isEmpty && $0.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
-        } && Set(settingIDs).count == settingIDs.count &&
-            package.manifest.settings.allSatisfy { setting in
-                !setting.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-                (setting.kind != .select || (!setting.options.isEmpty && setting.options.contains(setting.defaultValue))) &&
-                (setting.kind != .toggle || ["true", "false"].contains(setting.defaultValue))
+        let idIsValid = !manifest.id.isEmpty &&
+            manifest.id.count <= 80 &&
+            manifest.id != "." &&
+            manifest.id != ".." &&
+            manifest.id.rangeOfCharacter(from: allowedIDCharacters.inverted) == nil
+
+        let settingIDs = manifest.settings.map(\.id)
+        let settingsAreValid = manifest.settings.count <= 32 &&
+            settingIDs.allSatisfy {
+                !$0.isEmpty && $0.count <= 64 &&
+                $0.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
+            } &&
+            Set(settingIDs).count == settingIDs.count &&
+            manifest.settings.allSatisfy { setting in
+                let titleIsValid = !setting.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+                    setting.title.count <= 100
+                let optionsAreValid = setting.options.count <= 32 &&
+                    setting.options.allSatisfy { !$0.isEmpty && $0.count <= 100 } &&
+                    Set(setting.options).count == setting.options.count
+                let defaultIsValid: Bool
+                switch setting.kind {
+                case .text:
+                    defaultIsValid = setting.defaultValue.count <= 4096
+                case .toggle:
+                    defaultIsValid = ["true", "false"].contains(setting.defaultValue)
+                case .select:
+                    defaultIsValid = !setting.options.isEmpty &&
+                        optionsAreValid && setting.options.contains(setting.defaultValue)
+                }
+                return titleIsValid && defaultIsValid &&
+                    (setting.kind != .select || optionsAreValid)
             }
+
+        let knownSettings = Dictionary(uniqueKeysWithValues: manifest.settings.map { ($0.id, $0) })
+        let savedValuesAreValid = manifest.settingValues.allSatisfy { key, value in
+            guard let setting = knownSettings[key], value.count <= 4096 else { return false }
+            switch setting.kind {
+            case .text:
+                return true
+            case .toggle:
+                return value == "true" || value == "false"
+            case .select:
+                return setting.options.contains(value)
+            }
+        }
+
         guard idIsValid,
               settingsAreValid,
-              !package.manifest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !package.manifest.version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !package.source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+              savedValuesAreValid,
+              !manifest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              manifest.name.count <= 80,
+              !manifest.version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              manifest.version.count <= 32,
+              manifest.description.count <= 3000,
+              !package.source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              package.source.utf8.count <= 262_144 else {
             throw PluginError.invalidManifest
         }
         return package
