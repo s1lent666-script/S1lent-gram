@@ -118,9 +118,21 @@ public final class PluginStore: ObservableObject {
         }
     }
 
+    private func resolvedSettings(for plugin: RedGramPlugin) -> [String: String] {
+        var values = plugin.settingValues
+        for setting in plugin.settings where values[setting.id] == nil {
+            values[setting.id] = setting.defaultValue
+        }
+        return values
+    }
+
     private func activate(_ package: RedGramPluginPackage) throws {
         runtime.unload(pluginID: package.manifest.id)
-        try runtime.load(pluginID: package.manifest.id, source: package.source)
+        try runtime.load(
+            pluginID: package.manifest.id,
+            source: package.source,
+            settings: resolvedSettings(for: package.manifest)
+        )
         do {
             try runtime.start(pluginID: package.manifest.id)
         } catch {
