@@ -95,8 +95,11 @@ public struct RedGramPluginPackage: Codable {
         } catch {
             throw PluginError.invalidManifest
         }
+        let allowedIDCharacters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
         let idIsValid = !package.manifest.id.isEmpty &&
-            package.manifest.id.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
+            package.manifest.id != "." &&
+            package.manifest.id != ".." &&
+            package.manifest.id.rangeOfCharacter(from: allowedIDCharacters.inverted) == nil
         let settingIDs = package.manifest.settings.map(\.id)
         let settingsAreValid = settingIDs.allSatisfy {
             !$0.isEmpty && $0.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
