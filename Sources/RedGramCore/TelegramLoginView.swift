@@ -22,6 +22,9 @@ public struct S1lentGramTelegramLoginView: View {
                 if case .failed(let error) = session.step {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
+                if let error = session.errorMessage {
+                    Text(error).font(.footnote).foregroundStyle(.red)
+                }
             }
 
             switch session.step {
