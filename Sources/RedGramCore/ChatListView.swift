@@ -4,6 +4,7 @@ public struct S1lentGramChatListView: View {
     private let chats: [S1lentGramChat]
     private let accentColor: Color
     private let onSelect: (S1lentGramChat) -> Void
+    @State private var searchText = ""
 
     public init(chats: [S1lentGramChat], accentColor: Color = .red, onSelect: @escaping (S1lentGramChat) -> Void = { _ in }) {
         self.chats = chats
@@ -11,44 +12,68 @@ public struct S1lentGramChatListView: View {
         self.onSelect = onSelect
     }
 
+    private var visibleChats: [S1lentGramChat] {
+        let query = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        let filtered = query.isEmpty ? chats : chats.filter {
+            $0.title.localizedCaseInsensitiveContains(query) ||
+            $0.lastMessage.localizedCaseInsensitiveContains(query)
+        }
+        return filtered.sorted {
+            if $0.isPinned != $1.isPinned { return $0.isPinned }
+            return $0.timestamp > $1.timestamp
+        }
+    }
+
     public var body: some View {
         NavigationStack {
-            List(chats) { chat in
-                Button { onSelect(chat) } label: {
-                    HStack(spacing: 12) {
-                        Circle()
-                            .fill(accentColor.gradient)
-                            .frame(width: 48, height: 48)
-                            .overlay(Text(String(chat.title.prefix(1)).uppercased()).font(.headline).foregroundStyle(.white))
-                        VStack(alignment: .leading, spacing: 4) {
-                            HStack {
-                                Text(chat.title).font(.headline).foregroundStyle(.primary)
-                                Spacer()
-                                Text(chat.timestamp, style: .time).font(.caption).foregroundStyle(.secondary)
-                            }
-                            HStack {
-                                Text(chat.lastMessage).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
-                                Spacer()
-                                if chat.unreadCount > 0 {
-                                    Text("\(chat.unreadCount)").font(.caption2.bold()).foregroundStyle(.white)
-                                        .padding(.horizontal, 7).padding(.vertical, 4)
-                                        .background(accentColor, in: Capsule())
+            Group {
+                if visibleChats.isEmpty {
+                    ContentUnavailableView(
+                        searchText.isEmpty ? "Пока нет чатов" : "Ничего не найдено",
+                        systemImage: searchText.isEmpty ? "bubble.left.and.bubble.right" : "magnifyingglass",
+                        description: Text(searchText.isEmpty
+                            ? "Когда подключим Telegram, здесь появятся твои переписки."
+                            : "Попробуй изменить поисковый запрос.")
+                    )
+                } else {
+                    List(visibleChats) { chat in
+                        Button { onSelect(chat) } label: {
+                            HStack(spacing: 12) {
+                                Circle()
+                                    .fill(accentColor.gradient)
+                                    .frame(width: 48, height: 48)
+                                    .overlay(Text(String(chat.title.prefix(1)).uppercased()).font(.headline).foregroundStyle(.white))
+                                VStack(alignment: .leading, spacing: 4) {
+                                    HStack {
+                                        Text(chat.title).font(.headline).foregroundStyle(.primary)
+                                        if chat.isPinned {
+                                            Image(systemName: "pin.fill")
+                                                .font(.caption2)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                        Spacer()
+                                        Text(chat.timestamp, style: .time).font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    HStack {
+                                        Text(chat.lastMessage).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+                                        Spacer()
+                                        if chat.unreadCount > 0 {
+                                            Text("\(chat.unreadCount)").font(.caption2.bold()).foregroundStyle(.white)
+                                                .padding(.horizontal, 7).padding(.vertical, 4)
+                                                .background(accentColor, in: Capsule())
+                                        }
+                                    }
                                 }
                             }
+                            .padding(.vertical, 5)
                         }
+                        .buttonStyle(.plain)
                     }
-                    .padding(.vertical, 5)
+                    .listStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
-            .listStyle(.plain)
             .navigationTitle("S1lentGram")
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {}) { Image(systemName: "square.and.pencil") }
-                        .tint(accentColor)
-                }
-            }
+            .searchable(text: $searchText, prompt: "Поиск чатов и сообщений")
         }
         .tint(accentColor)
     }
