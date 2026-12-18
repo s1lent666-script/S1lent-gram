@@ -1,14 +1,14 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-public struct RedGramPluginManagerView: View {
+public struct SilentGramPluginManagerView: View {
     @ObservedObject private var store: PluginStore
     private let accentColor: Color
     @State private var isImporterPresented = false
     @State private var errorMessage: String?
     @State private var storeErrorMessage: String?
-    @State private var selectedPlugin: RedGramPlugin?
-    @State private var pluginPendingRemoval: RedGramPlugin?
+    @State private var selectedPlugin: SilentGramPlugin?
+    @State private var pluginPendingRemoval: SilentGramPlugin?
 
     public init(store: PluginStore, accentColor: Color = .red) { self.store = store; self.accentColor = accentColor }
 
@@ -109,7 +109,7 @@ public struct RedGramPluginManagerView: View {
         }
         .sheet(item: $selectedPlugin) { plugin in
             NavigationStack {
-                RedGramPluginSettingsView(plugin: plugin, store: store)
+                SilentGramPluginSettingsView(plugin: plugin, store: store)
                     .toolbar {
                         ToolbarItem(placement: .navigationBarTrailing) {
                             Button("Готово") { selectedPlugin = nil }
