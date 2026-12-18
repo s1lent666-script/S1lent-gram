@@ -19,9 +19,9 @@ public struct RedGramRootView: View {
     public var body: some View {
         ZStack {
             TabView {
-                RedGramChatListView(chats: chats)
+                RedGramChatListView(chats: chats, accentColor: appearance.accentColor)
                     .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
-                RedGramPluginManagerView(store: pluginStore)
+                RedGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
                     .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
                 RedGramSettingsView(appearance: appearance)
                     .tabItem { Label("Настройки", systemImage: "gearshape.fill") }
