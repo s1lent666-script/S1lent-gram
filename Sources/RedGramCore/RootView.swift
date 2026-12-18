@@ -2,30 +2,39 @@ import SwiftUI
 
 public struct RedGramRootView: View {
     @StateObject private var pluginStore: PluginStore
+    @StateObject private var appearance: RedGramAppearance
+    @StateObject private var motion = RedGramMotionController()
     private let chats: [RedGramChat]
 
-    public init(chats: [RedGramChat] = [], pluginStore: PluginStore = PluginStore()) {
+    public init(
+        chats: [RedGramChat] = [],
+        pluginStore: PluginStore = PluginStore(),
+        appearance: RedGramAppearance = RedGramAppearance()
+    ) {
         self.chats = chats
         _pluginStore = StateObject(wrappedValue: pluginStore)
+        _appearance = StateObject(wrappedValue: appearance)
     }
 
     public var body: some View {
-        TabView {
-            RedGramChatListView(chats: chats)
-                .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
-            RedGramPluginManagerView(store: pluginStore)
-                .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
-            NavigationStack {
-                Form {
-                    Section("RedGram") {
-                        LabeledContent("Версия", value: "0.1.0")
-                        LabeledContent("Состояние", value: "Ранняя разработка")
-                    }
-                }
-                .navigationTitle("Настройки")
+        ZStack {
+            TabView {
+                RedGramChatListView(chats: chats)
+                    .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
+                RedGramPluginManagerView(store: pluginStore)
+                    .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
+                RedGramSettingsView(appearance: appearance)
+                    .tabItem { Label("Настройки", systemImage: "gearshape.fill") }
             }
-            .tabItem { Label("Настройки", systemImage: "gearshape.fill") }
+            .tint(appearance.accentColor)
+
+            if appearance.gravityEnabled {
+                RedGramGravityOverlay(motion: motion)
+            }
         }
-        .tint(.red)
+        .tint(appearance.accentColor)
+        .environment(\.font, appearance.customFontName.map { Font.custom($0, size: 17) } ?? .body)
+        .onAppear { motion.start() }
+        .onDisappear { motion.stop() }
     }
 }
