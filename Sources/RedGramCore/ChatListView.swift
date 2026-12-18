@@ -42,7 +42,7 @@ public struct RedGramChatListView: View {
             .listStyle(.plain)
             .navigationTitle("RedGram")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {}) { Image(systemName: "square.and.pencil") }
                         .tint(.red)
                 }
