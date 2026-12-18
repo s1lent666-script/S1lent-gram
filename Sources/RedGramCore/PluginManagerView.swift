@@ -9,11 +9,16 @@ public struct RedGramPluginManagerView: View {
         NavigationStack {
             List {
                 if store.plugins.isEmpty {
-                    ContentUnavailableView(
-                        "Нет плагинов",
-                        systemImage: "puzzlepiece.extension",
-                        description: Text("Добавленные плагины появятся здесь.")
-                    )
+                    VStack(spacing: 10) {
+                        Image(systemName: "puzzlepiece.extension")
+                            .font(.system(size: 34)).foregroundStyle(.secondary)
+                        Text("Нет плагинов").font(.headline)
+                        Text("Добавленные плагины появятся здесь.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 28)
+                    .listRowSeparator(.hidden)
                 } else {
                     ForEach(store.plugins) { plugin in
                         HStack(spacing: 12) {
