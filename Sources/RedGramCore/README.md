@@ -1,8 +1,8 @@
-# RedGramCore
+# SilentGramCore
 
 Initial Swift package foundation for the iOS client.
 
-- `RedGramPlugin`: plugin metadata and enabled state.
+- `SilentGramPlugin`: plugin metadata and enabled state.
 - `PluginStore`: in-memory plugin registry.
 - `PluginRuntime`: JavaScriptCore execution context on Apple platforms.
 
