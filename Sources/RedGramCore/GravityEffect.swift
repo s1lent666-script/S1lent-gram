@@ -51,6 +51,7 @@ private struct GravityFragment: Identifiable {
 
 public struct S1lentGramGravityOverlay: View {
     @ObservedObject var motion: S1lentGramMotionController
+    let accentColor: Color
     @State private var startDate = Date()
 
     private let fragments: [GravityFragment] = (0..<34).map { index in
@@ -96,7 +97,7 @@ public struct S1lentGramGravityOverlay: View {
                                      with: .color(.white.opacity(0.24)), lineWidth: 1)
                         piece.fill(
                             Path(ellipseIn: CGRect(x: local.minX + 9, y: local.midY - 5, width: 10, height: 10)),
-                            with: .color(.red.opacity(0.9))
+                            with: .color(accentColor.opacity(0.9))
                         )
                     }
                 }
