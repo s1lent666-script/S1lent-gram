@@ -15,7 +15,7 @@ targets:
     platform: iOS
     sources:
       - path: App
-      - path: Sources/SilentGramCore
+      - path: Sources/RedGramCore
     settings:
       base:
         PRODUCT_NAME: SilentGram
