@@ -50,6 +50,6 @@ public struct S1lentGramChatListView: View {
                 }
             }
         }
-        .tint(.red)
+        .tint(accentColor)
     }
 }
