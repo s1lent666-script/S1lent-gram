@@ -18,18 +18,21 @@ public struct S1lentGramRootView: View {
 
     public var body: some View {
         ZStack {
-            TabView {
+            Color(uiColor: .systemBackground).ignoresSafeArea()
+            if !appearance.gravityEnabled || !motion.isScattered {
+                TabView {
                 S1lentGramChatListView(chats: chats, accentColor: appearance.accentColor)
                     .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
                 S1lentGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
                     .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
                 S1lentGramSettingsView(appearance: appearance)
                     .tabItem { Label("Настройки", systemImage: "gearshape.fill") }
+                }
+                .tint(appearance.accentColor)
             }
-            .tint(appearance.accentColor)
 
             if appearance.gravityEnabled {
-                S1lentGramGravityOverlay(motion: motion)
+                S1lentGramGravityOverlay(motion: motion, accentColor: appearance.accentColor)
             }
         }
         .tint(appearance.accentColor)
