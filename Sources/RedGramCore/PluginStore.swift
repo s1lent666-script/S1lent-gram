@@ -4,8 +4,10 @@ import Combine
 @MainActor
 public final class PluginStore: ObservableObject {
     @Published public private(set) var plugins: [RedGramPlugin] = []
+    @Published public private(set) var lastError: String?
 
     private let fileManager = FileManager.default
+    private let runtime = PluginRuntime()
 
     public init() {
         restoreInstalledPlugins()
@@ -17,15 +19,18 @@ public final class PluginStore: ObservableObject {
             throw PluginError.duplicatePlugin
         }
 
+        let directory = try pluginDirectory()
+        let destination = directory.appendingPathComponent(package.manifest.id + ".plugin")
         do {
-            let directory = try pluginDirectory()
-            let destination = directory.appendingPathComponent(package.manifest.id + ".plugin")
             try data.write(to: destination, options: .atomic)
+            if package.manifest.isEnabled {
+                try activate(package)
+            }
             register(package.manifest)
-        } catch let error as PluginError {
-            throw error
         } catch {
-            throw PluginError.couldNotSave
+            runtime.unload(pluginID: package.manifest.id)
+            try? fileManager.removeItem(at: destination)
+            throw error
         }
     }
 
@@ -35,8 +40,59 @@ public final class PluginStore: ObservableObject {
     }
 
     public func setEnabled(_ enabled: Bool, for id: String) {
-        guard let index = plugins.firstIndex(where: { $0.id == id }) else { return }
-        plugins[index].isEnabled = enabled
+        guard let index = plugins.firstIndex(where: { $0.id == id }),
+              plugins[index].isEnabled != enabled else { return }
+
+        do {
+            let file = try pluginFile(for: id)
+            let data = try Data(contentsOf: file)
+            let package = try RedGramPluginPackage.decode(data)
+            let updatedManifest = RedGramPlugin(
+                id: package.manifest.id,
+                name: package.manifest.name,
+                version: package.manifest.version,
+                description: package.manifest.description,
+                isEnabled: enabled
+            )
+            let updatedPackage = RedGramPluginPackage(manifest: updatedManifest, source: package.source)
+
+            if enabled {
+                try activate(updatedPackage)
+            } else {
+                try runtime.stop(pluginID: id)
+                runtime.unload(pluginID: id)
+            }
+
+            let encoded = try JSONEncoder().encode(updatedPackage)
+            try encoded.write(to: file, options: .atomic)
+            plugins[index].isEnabled = enabled
+            lastError = nil
+        } catch {
+            if enabled {
+                runtime.unload(pluginID: id)
+            } else if let file = try? pluginFile(for: id),
+                      let data = try? Data(contentsOf: file),
+                      let package = try? RedGramPluginPackage.decode(data) {
+                try? activate(package)
+            }
+            lastError = error.localizedDescription
+            NSLog("RedGram plugin toggle failed: %@", error.localizedDescription)
+        }
+    }
+
+    private func activate(_ package: RedGramPluginPackage) throws {
+        runtime.unload(pluginID: package.manifest.id)
+        try runtime.load(pluginID: package.manifest.id, source: package.source)
+        do {
+            try runtime.start(pluginID: package.manifest.id)
+        } catch {
+            runtime.unload(pluginID: package.manifest.id)
+            throw error
+        }
+    }
+
+    private func pluginFile(for id: String) throws -> URL {
+        try pluginDirectory().appendingPathComponent(id + ".plugin")
     }
 
     private func pluginDirectory() throws -> URL {
@@ -62,6 +118,14 @@ public final class PluginStore: ObservableObject {
             guard let data = try? Data(contentsOf: file),
                   let package = try? RedGramPluginPackage.decode(data) else { continue }
             register(package.manifest)
+            if package.manifest.isEnabled {
+                do {
+                    try activate(package)
+                } catch {
+                    lastError = "Не удалось запустить «\(package.manifest.name)»: \(error.localizedDescription)"
+                    NSLog("RedGram plugin restore failed: %@", error.localizedDescription)
+                }
+            }
         }
     }
 }
