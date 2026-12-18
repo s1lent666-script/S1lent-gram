@@ -1,4 +1,4 @@
-name: SilentGram
+name: S1lentGram
 options:
   bundleIdPrefix: com.s1lent666
   deploymentTarget:
@@ -7,10 +7,10 @@ settings:
   base:
     SWIFT_VERSION: "5.9"
     TARGETED_DEVICE_FAMILY: "1,2"
-    PRODUCT_BUNDLE_IDENTIFIER: com.s1lent666.silentgram
+    PRODUCT_BUNDLE_IDENTIFIER: com.s1lent666.s1lentgram
     INFOPLIST_KEY_UIUserInterfaceStyle: Automatic
 targets:
-  SilentGram:
+  S1lentGram:
     type: application
     platform: iOS
     sources:
@@ -18,6 +18,6 @@ targets:
       - path: Sources/RedGramCore
     settings:
       base:
-        PRODUCT_NAME: SilentGram
-        INFOPLIST_KEY_CFBundleDisplayName: SilentGram
+        PRODUCT_NAME: S1lentGram
+        INFOPLIST_KEY_CFBundleDisplayName: S1lentGram
         GENERATE_INFOPLIST_FILE: YES
