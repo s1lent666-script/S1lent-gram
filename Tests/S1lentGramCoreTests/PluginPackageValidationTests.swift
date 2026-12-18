@@ -113,7 +113,7 @@ final class PluginPackageValidationTests: XCTestCase {
             id: "text",
             title: "Text",
             kind: .text,
-            options: (0..<33).map { "option-\\($0)" }
+            options: (0..<33).map { "option-\($0)" }
         )
         let data = try encodedPackage(settings: [setting])
 
