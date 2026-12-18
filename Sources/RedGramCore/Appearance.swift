@@ -19,6 +19,26 @@ public final class S1lentGramAppearance: ObservableObject {
         accentHex = UserDefaults.standard.string(forKey: "s1lentgram.accentHex") ?? "#E53935"
         customFontName = UserDefaults.standard.string(forKey: "s1lentgram.customFontName")
         gravityEnabled = UserDefaults.standard.object(forKey: "s1lentgram.gravityEnabled") as? Bool ?? true
+        registerSavedFonts()
+    }
+
+    private func registerSavedFonts() {
+        guard customFontName != nil,
+              let root = try? FileManager.default.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: false
+              ) else { return }
+        let directory = root.appendingPathComponent("S1lentGram/Fonts", isDirectory: true)
+        guard let files = try? FileManager.default.contentsOfDirectory(
+            at: directory,
+            includingPropertiesForKeys: nil
+        ) else { return }
+        for file in files where ["ttf", "otf"].contains(file.pathExtension.lowercased()) {
+            var error: Unmanaged<CFError>?
+            _ = CTFontManagerRegisterFontsForURL(file as CFURL, .process, &error)
+        }
     }
 
     public var accentColor: Color {
