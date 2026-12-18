@@ -119,6 +119,12 @@ public final class PluginStore: ObservableObject {
             let file = try pluginFile(for: pluginID)
             let data = try Data(contentsOf: file)
             let package = try S1lentGramPluginPackage.decode(data)
+            guard let definition = package.manifest.settings.first(where: { $0.id == key }) else {
+                throw PluginError.invalidSettingValue(key)
+            }
+            guard Self.isValidSettingValue(value, for: definition) else {
+                throw PluginError.invalidSettingValue(definition.title)
+            }
             var values = package.manifest.settingValues
             values[key] = value
             let manifest = S1lentGramPlugin(
@@ -141,6 +147,18 @@ public final class PluginStore: ObservableObject {
         } catch {
             lastError = error.localizedDescription
             NSLog("S1lentGram plugin setting save failed: %@", error.localizedDescription)
+        }
+    }
+
+    private static func isValidSettingValue(_ value: String, for setting: S1lentGramPluginSetting) -> Bool {
+        guard value.count <= 4096 else { return false }
+        switch setting.kind {
+        case .text:
+            return true
+        case .toggle:
+            return value == "true" || value == "false"
+        case .select:
+            return setting.options.contains(value)
         }
     }
 

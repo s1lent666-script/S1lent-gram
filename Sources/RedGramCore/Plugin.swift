@@ -125,6 +125,7 @@ public enum PluginError: Error, LocalizedError {
     case duplicatePlugin
     case javascriptUnavailable
     case scriptFailed(String)
+    case invalidSettingValue(String)
     case couldNotSave
 
     public var errorDescription: String? {
@@ -133,6 +134,7 @@ public enum PluginError: Error, LocalizedError {
         case .duplicatePlugin: return "Плагин с таким идентификатором уже установлен."
         case .javascriptUnavailable: return "JavaScriptCore недоступен на этой платформе."
         case .scriptFailed(let message): return message
+        case .invalidSettingValue(let name): return "Недопустимое значение настройки «\(name)»."
         case .couldNotSave: return "Не удалось сохранить файл плагина."
         }
     }
