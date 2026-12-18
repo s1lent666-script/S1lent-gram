@@ -59,6 +59,21 @@ public final class PluginRuntime {
         try invokeLifecycle(pluginID: pluginID, method: "onStop", arguments: [])
     }
 
+    public func updateSettings(pluginID: String, settings: [String: String]) throws {
+        guard let context = contexts[pluginID] else { return }
+        let data = try JSONSerialization.data(withJSONObject: settings, options: [.sortedKeys])
+        guard let json = String(data: data, encoding: .utf8) else {
+            throw PluginError.invalidManifest
+        }
+        context.exception = nil
+        context.evaluateScript("RedGram.settings = \(json);")
+        if let exception = context.exception {
+            throw PluginError.scriptFailed(exception.toString())
+        }
+        guard let api = context.objectForKeyedSubscript("RedGram") else { return }
+        try invokeLifecycle(pluginID: pluginID, method: "onSettingsChanged", arguments: [api])
+    }
+
     private func invokeLifecycle(pluginID: String, method: String, arguments: [Any]) throws {
         guard let context = contexts[pluginID],
               let plugin = context.objectForKeyedSubscript("RedGramPlugin"),
@@ -81,6 +96,7 @@ public final class PluginRuntime {
     public func load(pluginID: String, source: String, settings: [String: String] = [:]) throws { throw PluginError.javascriptUnavailable }
     public func start(pluginID: String) throws { throw PluginError.javascriptUnavailable }
     public func stop(pluginID: String) throws { throw PluginError.javascriptUnavailable }
+    public func updateSettings(pluginID: String, settings: [String: String]) throws { throw PluginError.javascriptUnavailable }
     public func unload(pluginID: String) {}
     #endif
 }
