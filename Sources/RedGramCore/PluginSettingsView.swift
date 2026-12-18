@@ -1,10 +1,10 @@
 import SwiftUI
 
-public struct SilentGramPluginSettingsView: View {
+public struct S1lentGramPluginSettingsView: View {
     @ObservedObject private var store: PluginStore
-    private let plugin: SilentGramPlugin
+    private let plugin: S1lentGramPlugin
 
-    public init(plugin: SilentGramPlugin, store: PluginStore) {
+    public init(plugin: S1lentGramPlugin, store: PluginStore) {
         self.plugin = plugin
         self.store = store
     }
@@ -35,7 +35,7 @@ public struct SilentGramPluginSettingsView: View {
     }
 
     @ViewBuilder
-    private func settingRow(_ setting: SilentGramPluginSetting) -> some View {
+    private func settingRow(_ setting: S1lentGramPluginSetting) -> some View {
         switch setting.kind {
         case .text:
             VStack(alignment: .leading, spacing: 6) {
@@ -58,7 +58,7 @@ public struct SilentGramPluginSettingsView: View {
         }
     }
 
-    private func binding(for setting: SilentGramPluginSetting) -> Binding<String> {
+    private func binding(for setting: S1lentGramPluginSetting) -> Binding<String> {
         Binding(
             get: { store.settingValue(for: plugin.id, key: setting.id) },
             set: { store.setSettingValue($0, for: plugin.id, key: setting.id) }
