@@ -4,21 +4,21 @@ import CoreText
 import UIKit
 
 @MainActor
-public final class RedGramAppearance: ObservableObject {
+public final class SilentGramAppearance: ObservableObject {
     @Published public var accentHex: String {
-        didSet { UserDefaults.standard.set(accentHex, forKey: "redgram.accentHex") }
+        didSet { UserDefaults.standard.set(accentHex, forKey: "silentgram.accentHex") }
     }
     @Published public var customFontName: String? {
-        didSet { UserDefaults.standard.set(customFontName, forKey: "redgram.customFontName") }
+        didSet { UserDefaults.standard.set(customFontName, forKey: "silentgram.customFontName") }
     }
     @Published public var gravityEnabled: Bool {
-        didSet { UserDefaults.standard.set(gravityEnabled, forKey: "redgram.gravityEnabled") }
+        didSet { UserDefaults.standard.set(gravityEnabled, forKey: "silentgram.gravityEnabled") }
     }
 
     public init() {
-        accentHex = UserDefaults.standard.string(forKey: "redgram.accentHex") ?? "#E53935"
-        customFontName = UserDefaults.standard.string(forKey: "redgram.customFontName")
-        gravityEnabled = UserDefaults.standard.object(forKey: "redgram.gravityEnabled") as? Bool ?? true
+        accentHex = UserDefaults.standard.string(forKey: "silentgram.accentHex") ?? "#E53935"
+        customFontName = UserDefaults.standard.string(forKey: "silentgram.customFontName")
+        gravityEnabled = UserDefaults.standard.object(forKey: "silentgram.gravityEnabled") as? Bool ?? true
     }
 
     public var accentColor: Color {
@@ -46,7 +46,7 @@ public final class RedGramAppearance: ObservableObject {
             appropriateFor: nil,
             create: true
         )
-        let directory = root.appendingPathComponent("RedGram/Fonts", isDirectory: true)
+        let directory = root.appendingPathComponent("SilentGram/Fonts", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let destination = directory.appendingPathComponent(sourceURL.lastPathComponent)
         if FileManager.default.fileExists(atPath: destination.path) {
