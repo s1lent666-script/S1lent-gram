@@ -13,6 +13,8 @@ This repository is the working home for the S1lent-gram project. It currently co
 - Per-plugin settings schema: text fields, toggles, and selection lists.
 - Settings editor in the plugin manager; values persist and are exposed as `api.settings`.
 - Active plugins receive `onSettingsChanged(api)` after a setting is changed.
+- Plugins can be removed with a confirmation; removal stops the active runtime and deletes the local package and its saved settings.
+- Plugin identifiers are restricted to safe filename characters to prevent path traversal through crafted package IDs.
 - Accent color picker, font import prototype, and motion-driven Gravitation overlay.
 
 ## Important limitations
