@@ -1,7 +1,10 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 public struct RedGramPluginManagerView: View {
     @ObservedObject private var store: PluginStore
+    @State private var isImporterPresented = false
+    @State private var errorMessage: String?
 
     public init(store: PluginStore) { self.store = store }
 
@@ -13,8 +16,9 @@ public struct RedGramPluginManagerView: View {
                         Image(systemName: "puzzlepiece.extension")
                             .font(.system(size: 34)).foregroundStyle(.secondary)
                         Text("Нет плагинов").font(.headline)
-                        Text("Добавленные плагины появятся здесь.")
+                        Text("Нажми «Добавить», чтобы установить файл .plugin.")
                             .font(.subheadline).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 28)
@@ -43,7 +47,46 @@ public struct RedGramPluginManagerView: View {
                 }
             }
             .navigationTitle("Управление плагинами")
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        isImporterPresented = true
+                    } label: {
+                        Label("Добавить", systemImage: "plus")
+                    }
+                    .tint(.red)
+                }
+            }
+        }
+        .fileImporter(
+            isPresented: $isImporterPresented,
+            allowedContentTypes: [UTType(filenameExtension: "plugin") ?? .json],
+            allowsMultipleSelection: false,
+            onCompletion: handleImport
+        )
+        .alert("Не удалось установить плагин", isPresented: Binding(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Button("ОК", role: .cancel) { errorMessage = nil }
+        } message: {
+            Text(errorMessage ?? "Неизвестная ошибка")
         }
         .tint(.red)
+    }
+
+    private func handleImport(_ result: Result<[URL], Error>) {
+        do {
+            let urls = try result.get()
+            guard let url = urls.first else { return }
+            let hasAccess = url.startAccessingSecurityScopedResource()
+            defer {
+                if hasAccess { url.stopAccessingSecurityScopedResource() }
+            }
+            let data = try Data(contentsOf: url)
+            try store.install(data: data)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
