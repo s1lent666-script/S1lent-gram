@@ -1,13 +1,13 @@
-export default {
-  id: "example.plugin",
-  name: "Example plugin",
-  version: "1.0.0",
-  description: "A minimal starter plugin for S1lentGram.",
-  settings: [],
-  onStart(api) {
+// JavaScript source for a S1lentGram .plugin package.
+// This file is a source example; installable plugins use a JSON .plugin wrapper.
+var S1lentGramPlugin = {
+  onStart: function(api) {
     api.log("Example plugin started");
   },
-  onStop() {
-    // Cleanup plugin resources here.
+  onSettingsChanged: function(api) {
+    api.log("Example plugin settings changed");
+  },
+  onStop: function() {
+    // Release plugin-owned resources here.
   }
 };

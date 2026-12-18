@@ -1,21 +1,23 @@
 # S1lentGram plugins
 
-Plugins are JavaScript files loaded by the application’s plugin runtime.
+An installable plugin is a single UTF-8 JSON file with the `.plugin` extension. It contains a `manifest` and a JavaScript `source` string. See [the complete format specification](../docs/PLUGIN_FORMAT.md) and the working [example package](./example.plugin).
 
-## Proposed plugin structure
+## JavaScript source example
+
+The runtime evaluates the source in JavaScriptCore and expects it to declare a global `S1lentGramPlugin` object. It does not currently support ES module syntax such as `export default`.
 
 ```js
-export default {
-  id: "example.plugin",
-  name: "Example plugin",
-  version: "1.0.0",
-  description: "A starter S1lentGram plugin",
-  settings: [],
-  onStart(api) {
+var S1lentGramPlugin = {
+  onStart: function(api) {
     api.log("Example plugin started");
   },
-  onStop() {}
+  onSettingsChanged: function(api) {
+    api.log("Example plugin settings changed");
+  },
+  onStop: function() {
+    // Release plugin-owned resources here.
+  }
 };
 ```
 
-This is the proposed source format. It becomes executable only after the iOS app implements a compatible JavaScript runtime and API.
+This JavaScript source is not itself an installable package. Put it in the JSON `source` field alongside a valid manifest. The current host API exposes logging and plugin settings only; Telegram, network, and filesystem APIs are not available.
