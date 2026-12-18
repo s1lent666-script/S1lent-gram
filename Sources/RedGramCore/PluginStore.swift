@@ -82,6 +82,29 @@ public final class PluginStore: ObservableObject {
         }
     }
 
+    public func removePlugin(with id: String) throws {
+        guard let index = plugins.firstIndex(where: { $0.id == id }) else { return }
+
+        let file = try pluginFile(for: id)
+        let data = try Data(contentsOf: file)
+        let package = try RedGramPluginPackage.decode(data)
+
+        do {
+            if package.manifest.isEnabled {
+                try runtime.stop(pluginID: id)
+            }
+            try fileManager.removeItem(at: file)
+            runtime.unload(pluginID: id)
+            plugins.remove(at: index)
+            lastError = nil
+        } catch {
+            if package.manifest.isEnabled {
+                try? activate(package)
+            }
+            throw error
+        }
+    }
+
     public func settingValue(for pluginID: String, key: String) -> String {
         guard let plugin = plugins.first(where: { $0.id == pluginID }),
               let definition = plugin.settings.first(where: { $0.id == key }) else { return "" }
