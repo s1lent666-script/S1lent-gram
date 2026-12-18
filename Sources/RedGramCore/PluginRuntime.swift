@@ -17,7 +17,7 @@ public final class PluginRuntime {
         context.exceptionHandler = { _, exception in
             if let exception { NSLog("RedGram plugin error: %@", exception.toString()) }
         }
-        context.evaluateScript("var RedGram = { log: function(message) { console.log(String(message)); } };")
+        context.evaluateScript("var RedGram = { log: function(message) { /* host logging bridge will be injected here */ } };")
         context.evaluateScript(source)
         if let exception = context.exception {
             throw PluginError.scriptFailed(exception.toString())
