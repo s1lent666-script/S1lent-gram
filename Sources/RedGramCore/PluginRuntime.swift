@@ -12,7 +12,7 @@ public final class PluginRuntime {
     #if canImport(JavaScriptCore)
     private var contexts: [String: JSContext] = [:]
 
-    public func load(pluginID: String, source: String) throws {
+    public func load(pluginID: String, source: String, settings: [String: String] = [:]) throws {
         let context = JSContext()
         guard let context else {
             throw PluginError.javascriptUnavailable
@@ -28,7 +28,12 @@ public final class PluginRuntime {
             NSLog("[RedGram plugin] %@", message)
         }
         context.setObject(logBlock, forKeyedSubscript: "redGramHostLog" as NSString)
-        context.evaluateScript("var RedGram = { log: function(message) { redGramHostLog(String(message)); } };")
+        context.evaluateScript("var RedGram = { log: function(message) { redGramHostLog(String(message)); }, settings: {} };")
+        let settingsData = try JSONSerialization.data(withJSONObject: settings, options: [.sortedKeys])
+        guard let settingsJSON = String(data: settingsData, encoding: .utf8) else {
+            throw PluginError.invalidManifest
+        }
+        context.evaluateScript("RedGram.settings = JSON.parse(\(String(reflecting: settingsJSON)));")
         context.evaluateScript(source)
 
         if let exception = context.exception {
@@ -73,7 +78,7 @@ public final class PluginRuntime {
         contexts.removeValue(forKey: pluginID)
     }
     #else
-    public func load(pluginID: String, source: String) throws { throw PluginError.javascriptUnavailable }
+    public func load(pluginID: String, source: String, settings: [String: String] = [:]) throws { throw PluginError.javascriptUnavailable }
     public func start(pluginID: String) throws { throw PluginError.javascriptUnavailable }
     public func stop(pluginID: String) throws { throw PluginError.javascriptUnavailable }
     public func unload(pluginID: String) {}
