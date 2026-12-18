@@ -89,7 +89,8 @@ public struct RedGramPluginPackage: Codable {
         } && Set(settingIDs).count == settingIDs.count &&
             package.manifest.settings.allSatisfy { setting in
                 !setting.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-                (setting.kind != .select || !setting.options.isEmpty)
+                (setting.kind != .select || (!setting.options.isEmpty && setting.options.contains(setting.defaultValue))) &&
+                (setting.kind != .toggle || ["true", "false"].contains(setting.defaultValue))
             }
         guard idIsValid,
               settingsAreValid,
