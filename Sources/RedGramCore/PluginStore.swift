@@ -3,7 +3,7 @@ import Combine
 
 @MainActor
 public final class PluginStore: ObservableObject {
-    @Published public private(set) var plugins: [SilentGramPlugin] = []
+    @Published public private(set) var plugins: [S1lentGramPlugin] = []
     @Published public private(set) var lastError: String?
 
     private let fileManager = FileManager.default
@@ -14,7 +14,7 @@ public final class PluginStore: ObservableObject {
     }
 
     public func install(data: Data) throws {
-        let package = try SilentGramPluginPackage.decode(data)
+        let package = try S1lentGramPluginPackage.decode(data)
         guard !plugins.contains(where: { $0.id == package.manifest.id }) else {
             throw PluginError.duplicatePlugin
         }
@@ -34,7 +34,7 @@ public final class PluginStore: ObservableObject {
         }
     }
 
-    public func register(_ plugin: SilentGramPlugin) {
+    public func register(_ plugin: S1lentGramPlugin) {
         guard !plugins.contains(where: { $0.id == plugin.id }) else { return }
         plugins.append(plugin)
     }
@@ -46,8 +46,8 @@ public final class PluginStore: ObservableObject {
         do {
             let file = try pluginFile(for: id)
             let data = try Data(contentsOf: file)
-            let package = try SilentGramPluginPackage.decode(data)
-            let updatedManifest = SilentGramPlugin(
+            let package = try S1lentGramPluginPackage.decode(data)
+            let updatedManifest = S1lentGramPlugin(
                 id: package.manifest.id,
                 name: package.manifest.name,
                 version: package.manifest.version,
@@ -56,7 +56,7 @@ public final class PluginStore: ObservableObject {
                 settings: package.manifest.settings,
                 settingValues: package.manifest.settingValues
             )
-            let updatedPackage = SilentGramPluginPackage(manifest: updatedManifest, source: package.source)
+            let updatedPackage = S1lentGramPluginPackage(manifest: updatedManifest, source: package.source)
 
             if enabled {
                 try activate(updatedPackage)
@@ -74,11 +74,11 @@ public final class PluginStore: ObservableObject {
                 runtime.unload(pluginID: id)
             } else if let file = try? pluginFile(for: id),
                       let data = try? Data(contentsOf: file),
-                      let package = try? SilentGramPluginPackage.decode(data) {
+                      let package = try? S1lentGramPluginPackage.decode(data) {
                 try? activate(package)
             }
             lastError = error.localizedDescription
-            NSLog("SilentGram plugin toggle failed: %@", error.localizedDescription)
+            NSLog("S1lentGram plugin toggle failed: %@", error.localizedDescription)
         }
     }
 
@@ -87,7 +87,7 @@ public final class PluginStore: ObservableObject {
 
         let file = try pluginFile(for: id)
         let data = try Data(contentsOf: file)
-        let package = try SilentGramPluginPackage.decode(data)
+        let package = try S1lentGramPluginPackage.decode(data)
 
         do {
             if package.manifest.isEnabled {
@@ -118,10 +118,10 @@ public final class PluginStore: ObservableObject {
         do {
             let file = try pluginFile(for: pluginID)
             let data = try Data(contentsOf: file)
-            let package = try SilentGramPluginPackage.decode(data)
+            let package = try S1lentGramPluginPackage.decode(data)
             var values = package.manifest.settingValues
             values[key] = value
-            let manifest = SilentGramPlugin(
+            let manifest = S1lentGramPlugin(
                 id: package.manifest.id,
                 name: package.manifest.name,
                 version: package.manifest.version,
@@ -130,7 +130,7 @@ public final class PluginStore: ObservableObject {
                 settings: package.manifest.settings,
                 settingValues: values
             )
-            let updated = SilentGramPluginPackage(manifest: manifest, source: package.source)
+            let updated = S1lentGramPluginPackage(manifest: manifest, source: package.source)
             let encoded = try JSONEncoder().encode(updated)
             try encoded.write(to: file, options: .atomic)
             plugins[index].settingValues = values
@@ -140,11 +140,11 @@ public final class PluginStore: ObservableObject {
             lastError = nil
         } catch {
             lastError = error.localizedDescription
-            NSLog("SilentGram plugin setting save failed: %@", error.localizedDescription)
+            NSLog("S1lentGram plugin setting save failed: %@", error.localizedDescription)
         }
     }
 
-    private func resolvedSettings(for plugin: SilentGramPlugin) -> [String: String] {
+    private func resolvedSettings(for plugin: S1lentGramPlugin) -> [String: String] {
         var values = plugin.settingValues
         for setting in plugin.settings where values[setting.id] == nil {
             values[setting.id] = setting.defaultValue
@@ -152,7 +152,7 @@ public final class PluginStore: ObservableObject {
         return values
     }
 
-    private func activate(_ package: SilentGramPluginPackage) throws {
+    private func activate(_ package: S1lentGramPluginPackage) throws {
         runtime.unload(pluginID: package.manifest.id)
         try runtime.load(
             pluginID: package.manifest.id,
@@ -178,7 +178,7 @@ public final class PluginStore: ObservableObject {
             appropriateFor: nil,
             create: true
         )
-        let directory = root.appendingPathComponent("SilentGram/Plugins", isDirectory: true)
+        let directory = root.appendingPathComponent("S1lentGram/Plugins", isDirectory: true)
         try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
         return directory
     }
@@ -192,13 +192,13 @@ public final class PluginStore: ObservableObject {
 
         for file in files where file.pathExtension == "plugin" {
             guard let data = try? Data(contentsOf: file),
-                  let package = try? SilentGramPluginPackage.decode(data) else { continue }
+                  let package = try? S1lentGramPluginPackage.decode(data) else { continue }
             register(package.manifest)
             if package.manifest.isEnabled {
                 do {
                     try activate(package)
                 } catch {
-                    let disabledManifest = SilentGramPlugin(
+                    let disabledManifest = S1lentGramPlugin(
                         id: package.manifest.id,
                         name: package.manifest.name,
                         version: package.manifest.version,
@@ -210,12 +210,12 @@ public final class PluginStore: ObservableObject {
                     if let index = plugins.firstIndex(where: { $0.id == package.manifest.id }) {
                         plugins[index].isEnabled = false
                     }
-                    let disabledPackage = SilentGramPluginPackage(manifest: disabledManifest, source: package.source)
+                    let disabledPackage = S1lentGramPluginPackage(manifest: disabledManifest, source: package.source)
                     if let encoded = try? JSONEncoder().encode(disabledPackage) {
                         try? encoded.write(to: file, options: .atomic)
                     }
                     lastError = "Не удалось запустить «\(package.manifest.name)»: \(error.localizedDescription)"
-                    NSLog("SilentGram plugin restore failed: %@", error.localizedDescription)
+                    NSLog("S1lentGram plugin restore failed: %@", error.localizedDescription)
                 }
             }
         }
