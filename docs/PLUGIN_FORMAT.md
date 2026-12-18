@@ -1,6 +1,6 @@
 # RedGram .plugin format
 
-A `.plugin` file is a single UTF-8 JSON document. It contains a metadata object and JavaScript source code.
+A `.plugin` file is a single UTF-8 JSON document with a manifest and JavaScript source.
 
 ```json
 {
@@ -9,33 +9,37 @@ A `.plugin` file is a single UTF-8 JSON document. It contains a metadata object 
     "name": "Hello",
     "version": "1.0.0",
     "description": "A sample RedGram plugin",
-    "isEnabled": true
+    "isEnabled": true,
+    "settings": [
+      { "id": "nickname", "title": "Имя", "kind": "text", "defaultValue": "Гость" },
+      { "id": "enabledFeature", "title": "Включить функцию", "kind": "toggle", "defaultValue": "true" },
+      { "id": "style", "title": "Стиль", "kind": "select", "defaultValue": "classic", "options": ["classic", "modern"] }
+    ]
   },
-  "source": "var RedGramPlugin = { onStart: function(api) { api.log('Hello from plugin'); }, onStop: function() {} };"
+  "source": "var RedGramPlugin = { onStart: function(api) { api.log('Hello, ' + api.settings.nickname); }, onStop: function() {} };"
 }
 ```
 
-## Rules
+## Manifest fields
 
-- `manifest.id` is a stable reverse-DNS-style identifier and must be unique.
+- `manifest.id` is a unique identifier without whitespace.
 - `name`, `version`, and `description` are display metadata.
-- `manifest.isEnabled` is optional; when omitted, it defaults to `true`.
-- `source` is a JavaScript program evaluated by JavaScriptCore.
-- The entry point is the global `RedGramPlugin` object.
-- Optional lifecycle methods are `onStart(api)` and `onStop()`.
-- The initial host API is intentionally limited to `api.log(message)`. Messaging, network, file, and account access are not exposed to plugins.
+- `isEnabled` is optional and defaults to `true`.
+- `settings` is optional. Each setting has a unique `id`, a visible `title`, a `kind`, and an optional `defaultValue`.
+- Supported kinds: `text` (text input), `toggle` (boolean switch stored as `"true"` / `"false"`), and `select` (picker with a non-empty `options` array).
+- User values are saved in `manifest.settingValues` and restored on next launch.
 
-## Runtime behavior
+## JavaScript API
 
-- Installing an enabled package evaluates its script and calls `onStart(api)`.
-- Turning a plugin off calls `onStop()` and releases its JavaScript context.
-- Turning it back on creates a fresh context and calls `onStart(api)`.
-- Enabled state is written back into the installed `.plugin` file and restored on the next launch.
+The global `RedGramPlugin` object may define `onStart(api)` and `onStop()`.
 
-## Security
+- `api.log(message)` writes to the app log.
+- `api.settings` is a read-only-by-convention object containing the saved settings for this plugin. Example: `api.settings.nickname`.
 
-A JavaScriptCore context is not a complete security sandbox. RedGram must not treat untrusted plugin code as safe merely because it runs in JavaScriptCore. Before public plugin distribution, add explicit permissions, resource limits, validation, and a reviewed host bridge. Plugins must never receive Telegram session keys or authentication codes.
+The app currently exposes no Telegram account, message, network, or filesystem API to plugins. Changing a setting saves it to disk; the plugin currently reads the values when its JavaScript context starts, so disable and re-enable a plugin to reload changed values.
 
-## Current implementation boundary
+## Security and implementation boundary
 
-The installer, plugin list, enabled-state persistence, and basic JavaScript lifecycle are implemented. The host API currently only logs messages; there are no plugin settings screens, Telegram hooks, messaging APIs, network APIs, or permission controls yet.
+JavaScriptCore is not a complete security sandbox. Do not treat untrusted plugin code as safe. Before public plugin distribution, add explicit permissions, resource limits, and a reviewed host bridge. Plugins must never receive Telegram session keys or authentication codes.
+
+The app now has a settings schema, settings UI, persistent values, and passes those values to the JavaScript lifecycle API. Telegram hooks, network access, permission controls, and an isolated untrusted-code sandbox are not implemented.
