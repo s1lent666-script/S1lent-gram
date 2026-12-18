@@ -24,9 +24,14 @@ public struct S1lentGramSettingsView: View {
                     NavigationLink {
                         S1lentGramTelegramSetupView()
                     } label: {
-                        Label("Подключение Telegram", systemImage: "paperplane")
+                        Label("API credentials", systemImage: "key.horizontal")
                     }
-                    Text("Настройка API приложения. Вход в аккаунт появится после подключения TDLib.")
+                    NavigationLink {
+                        S1lentGramTelegramLoginView()
+                    } label: {
+                        Label("Войти в Telegram", systemImage: "paperplane")
+                    }
+                    Text("Сначала сохрани API credentials, затем начни вход в свой Telegram-аккаунт.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

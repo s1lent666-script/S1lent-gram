@@ -20,12 +20,13 @@ This repository is the working home for the S1lentGram project. It currently con
 - Accent color picker, font import prototype, and motion-driven Gravitation overlay.
 - Pinned TDLibKit Swift Package dependency in the iOS XcodeGen project; the actual account/session integration is still pending.
 - Telegram API ID and API Hash setup screen; credentials are stored in the iOS Keychain and are not written to UserDefaults or repository files.
+- Initial TDLib session bootstrap: one client manager, generated 256-bit database key in Keychain, private Application Support database/files directories, authorization-state handling, phone number, login code, and 2-step password submission.
 
 ## Important limitations
 
 - The plugin bridge currently exposes logging and settings only. There are no Telegram hooks, account APIs, message APIs, network APIs, or permission controls.
 - JavaScriptCore is not a security sandbox. Do not distribute untrusted plugins as safe.
-- Chats are sample data. Telegram authorization, MTProto networking, live chats, and message sending are not implemented yet.
+- Chats are sample data. Telegram authorization is only partially implemented: phone/code/2-step password flow is wired to TDLib, but email/registration/QR edge states are not implemented. Live chat loading and message sending are not implemented yet.
 - The TDLibKit dependency has been declared; CI must still confirm package resolution and a successful Xcode build.
 - Gravitation is a simulated overlay; it does not physically detach every live SwiftUI control.
 - The app has not yet been confirmed to compile, run on a device, or produce an installable IPA.
@@ -33,7 +34,7 @@ This repository is the working home for the S1lentGram project. It currently con
 ## Next steps
 
 1. Confirm XcodeGen resolves the pinned TDLibKit package and that the full iOS app builds.
-2. Connect the Keychain credentials screen to TDLib client configuration, then implement encrypted local session storage and Telegram authorization states.
+2. Compile and validate the TDLib bootstrap and authorization flow; handle email/registration/QR authorization states.
 3. Load real chats and messages and implement message sending.
 4. Design a permissioned plugin bridge and add JavaScript execution-time and memory controls.
 5. Finish app-wide typography and the Gravitation interaction.
