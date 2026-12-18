@@ -7,6 +7,7 @@ public struct S1lentGramRootView: View {
     @StateObject private var telegramSession: S1lentGramTelegramSession
     private let chats: [S1lentGramChat]
 
+    @MainActor
     public init(
         chats: [S1lentGramChat] = [],
         pluginStore: PluginStore = PluginStore(),
