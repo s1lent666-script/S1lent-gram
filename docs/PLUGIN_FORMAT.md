@@ -8,7 +8,8 @@ A `.plugin` file is a single UTF-8 JSON document. It contains a metadata object 
     "id": "example.hello",
     "name": "Hello",
     "version": "1.0.0",
-    "description": "A sample RedGram plugin"
+    "description": "A sample RedGram plugin",
+    "isEnabled": true
   },
   "source": "var RedGramPlugin = { onStart: function(api) { api.log('Hello from plugin'); }, onStop: function() {} };"
 }
@@ -18,10 +19,18 @@ A `.plugin` file is a single UTF-8 JSON document. It contains a metadata object 
 
 - `manifest.id` is a stable reverse-DNS-style identifier and must be unique.
 - `name`, `version`, and `description` are display metadata.
+- `manifest.isEnabled` is optional; when omitted, it defaults to `true`.
 - `source` is a JavaScript program evaluated by JavaScriptCore.
 - The entry point is the global `RedGramPlugin` object.
 - Optional lifecycle methods are `onStart(api)` and `onStop()`.
-- The initial host API is intentionally limited to logging. Messaging, network, file, and account access are not exposed to plugins.
+- The initial host API is intentionally limited to `api.log(message)`. Messaging, network, file, and account access are not exposed to plugins.
+
+## Runtime behavior
+
+- Installing an enabled package evaluates its script and calls `onStart(api)`.
+- Turning a plugin off calls `onStop()` and releases its JavaScript context.
+- Turning it back on creates a fresh context and calls `onStart(api)`.
+- Enabled state is written back into the installed `.plugin` file and restored on the next launch.
 
 ## Security
 
@@ -29,4 +38,4 @@ A JavaScriptCore context is not a complete security sandbox. RedGram must not tr
 
 ## Current implementation boundary
 
-The file format is defined here for the app's import pipeline. The UI and persistent installer are being implemented separately; lifecycle execution and the full host API are not yet complete.
+The installer, plugin list, enabled-state persistence, and basic JavaScript lifecycle are implemented. The host API currently only logs messages; there are no plugin settings screens, Telegram hooks, messaging APIs, network APIs, or permission controls yet.
