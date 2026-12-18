@@ -5,7 +5,32 @@ import Combine
 public final class PluginStore: ObservableObject {
     @Published public private(set) var plugins: [RedGramPlugin] = []
 
+    private let fileManager = FileManager.default
+
     public init() {}
+
+    public func install(data: Data) throws {
+        let package = try RedGramPluginPackage.decode(data)
+        guard !plugins.contains(where: { $0.id == package.manifest.id }) else {
+            throw PluginError.duplicatePlugin
+        }
+
+        do {
+            let root = try fileManager.url(
+                for: .applicationSupportDirectory,
+                in: .userDomainMask,
+                appropriateFor: nil,
+                create: true
+            )
+            let directory = root.appendingPathComponent("RedGram/Plugins", isDirectory: true)
+            try fileManager.createDirectory(at: directory, withIntermediateDirectories: true)
+            let destination = directory.appendingPathComponent(package.manifest.id + ".plugin")
+            try data.write(to: destination, options: .atomic)
+            register(package.manifest)
+        } catch {
+            throw PluginError.couldNotSave
+        }
+    }
 
     public func register(_ plugin: RedGramPlugin) {
         guard !plugins.contains(where: { $0.id == plugin.id }) else { return }
