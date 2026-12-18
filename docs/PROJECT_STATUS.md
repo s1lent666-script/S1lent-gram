@@ -25,7 +25,7 @@ This repository is the working home for the S1lentGram project. It currently con
 - The plugin bridge currently exposes logging and settings only. There are no Telegram hooks, account APIs, message APIs, network APIs, or permission controls.
 - JavaScriptCore is not a security sandbox. Do not distribute untrusted plugins as safe.
 - Chats are sample data. Telegram authorization, MTProto networking, live chats, and message sending are not implemented yet.
-- The TDLibKit dependency has been declared but has not yet been confirmed by a successful Xcode build in this repository.
+- The TDLibKit dependency has been declared; CI must still confirm package resolution and a successful Xcode build.
 - Gravitation is a simulated overlay; it does not physically detach every live SwiftUI control.
 - The app has not yet been confirmed to compile, run on a device, or produce an installable IPA.
 
