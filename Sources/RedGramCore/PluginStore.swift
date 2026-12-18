@@ -122,6 +122,20 @@ public final class PluginStore: ObservableObject {
                 do {
                     try activate(package)
                 } catch {
+                    let disabledManifest = RedGramPlugin(
+                        id: package.manifest.id,
+                        name: package.manifest.name,
+                        version: package.manifest.version,
+                        description: package.manifest.description,
+                        isEnabled: false
+                    )
+                    if let index = plugins.firstIndex(where: { $0.id == package.manifest.id }) {
+                        plugins[index].isEnabled = false
+                    }
+                    let disabledPackage = RedGramPluginPackage(manifest: disabledManifest, source: package.source)
+                    if let encoded = try? JSONEncoder().encode(disabledPackage) {
+                        try? encoded.write(to: file, options: .atomic)
+                    }
                     lastError = "Не удалось запустить «\(package.manifest.name)»: \(error.localizedDescription)"
                     NSLog("RedGram plugin restore failed: %@", error.localizedDescription)
                 }
