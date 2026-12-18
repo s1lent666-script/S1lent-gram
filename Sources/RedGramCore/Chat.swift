@@ -1,6 +1,6 @@
 import Foundation
 
-public struct RedGramChat: Identifiable, Equatable {
+public struct SilentGramChat: Identifiable, Equatable {
     public let id: String
     public var title: String
     public var lastMessage: String
