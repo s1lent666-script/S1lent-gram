@@ -1,11 +1,11 @@
 import SwiftUI
 
-public struct SilentGramChatListView: View {
-    private let chats: [SilentGramChat]
+public struct S1lentGramChatListView: View {
+    private let chats: [S1lentGramChat]
     private let accentColor: Color
-    private let onSelect: (SilentGramChat) -> Void
+    private let onSelect: (S1lentGramChat) -> Void
 
-    public init(chats: [SilentGramChat], accentColor: Color = .red, onSelect: @escaping (SilentGramChat) -> Void = { _ in }) {
+    public init(chats: [S1lentGramChat], accentColor: Color = .red, onSelect: @escaping (S1lentGramChat) -> Void = { _ in }) {
         self.chats = chats
         self.accentColor = accentColor
         self.onSelect = onSelect
@@ -42,7 +42,7 @@ public struct SilentGramChatListView: View {
                 .buttonStyle(.plain)
             }
             .listStyle(.plain)
-            .navigationTitle("SilentGram")
+            .navigationTitle("S1lentGram")
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {}) { Image(systemName: "square.and.pencil") }
