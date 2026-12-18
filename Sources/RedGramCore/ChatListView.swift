@@ -45,7 +45,10 @@ public struct S1lentGramChatListView: View {
                     .padding(24)
                 } else {
                     List(visibleChats) { chat in
-                        Button { onSelect(chat) } label: {
+                        NavigationLink {
+                            S1lentGramChatDetailView(chat: chat, accentColor: accentColor)
+                                .onAppear { onSelect(chat) }
+                        } label: {
                             HStack(spacing: 12) {
                                 Circle()
                                     .fill(accentColor.gradient)
