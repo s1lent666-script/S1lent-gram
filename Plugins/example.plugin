@@ -2,9 +2,30 @@
   "manifest": {
     "id": "example.hello",
     "name": "Hello",
-    "version": "1.0.0",
-    "description": "A sample RedGram plugin",
-    "isEnabled": true
+    "version": "1.1.0",
+    "description": "Демонстрация настроек RedGram",
+    "isEnabled": true,
+    "settings": [
+      {
+        "id": "nickname",
+        "title": "Имя для приветствия",
+        "kind": "text",
+        "defaultValue": "Гость"
+      },
+      {
+        "id": "showGreeting",
+        "title": "Показывать приветствие в журнале",
+        "kind": "toggle",
+        "defaultValue": "true"
+      },
+      {
+        "id": "greetingStyle",
+        "title": "Стиль приветствия",
+        "kind": "select",
+        "defaultValue": "Обычный",
+        "options": ["Обычный", "Краткий"]
+      }
+    ]
   },
-  "source": "var RedGramPlugin = { onStart: function(api) { api.log('Hello from plugin'); }, onStop: function() {} };"
+  "source": "var RedGramPlugin = { onStart: function(api) { if (api.settings.showGreeting === 'true') { var greeting = api.settings.greetingStyle === 'Краткий' ? 'Привет, ' : 'Рад тебя видеть, '; api.log(greeting + api.settings.nickname); } }, onStop: function() { RedGram.log('Hello plugin stopped'); } };"
 }
