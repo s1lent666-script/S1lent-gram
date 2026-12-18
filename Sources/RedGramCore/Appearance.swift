@@ -1,0 +1,79 @@
+import SwiftUI
+import UniformTypeIdentifiers
+import CoreText
+import UIKit
+
+@MainActor
+public final class RedGramAppearance: ObservableObject {
+    @Published public var accentHex: String {
+        didSet { UserDefaults.standard.set(accentHex, forKey: "redgram.accentHex") }
+    }
+    @Published public var customFontName: String? {
+        didSet { UserDefaults.standard.set(customFontName, forKey: "redgram.customFontName") }
+    }
+    @Published public var gravityEnabled: Bool {
+        didSet { UserDefaults.standard.set(gravityEnabled, forKey: "redgram.gravityEnabled") }
+    }
+
+    public init() {
+        accentHex = UserDefaults.standard.string(forKey: "redgram.accentHex") ?? "#E53935"
+        customFontName = UserDefaults.standard.string(forKey: "redgram.customFontName")
+        gravityEnabled = UserDefaults.standard.object(forKey: "redgram.gravityEnabled") as? Bool ?? true
+    }
+
+    public var accentColor: Color {
+        let value = accentHex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        guard value.count == 6, let number = UInt64(value, radix: 16) else { return .red }
+        return Color(
+            red: Double((number >> 16) & 0xFF) / 255,
+            green: Double((number >> 8) & 0xFF) / 255,
+            blue: Double(number & 0xFF) / 255
+        )
+    }
+
+    public func installFont(from sourceURL: URL) throws {
+        let access = sourceURL.startAccessingSecurityScopedResource()
+        defer { if access { sourceURL.stopAccessingSecurityScopedResource() } }
+
+        let ext = sourceURL.pathExtension.lowercased()
+        guard ext == "ttf" || ext == "otf" else {
+            throw FontInstallError.unsupportedFormat
+        }
+
+        let root = try FileManager.default.url(
+            for: .applicationSupportDirectory,
+            in: .userDomainMask,
+            appropriateFor: nil,
+            create: true
+        )
+        let directory = root.appendingPathComponent("RedGram/Fonts", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let destination = directory.appendingPathComponent(sourceURL.lastPathComponent)
+        if FileManager.default.fileExists(atPath: destination.path) {
+            try FileManager.default.removeItem(at: destination)
+        }
+        try FileManager.default.copyItem(at: sourceURL, to: destination)
+
+        var error: Unmanaged<CFError>?
+        guard CTFontManagerRegisterFontsForURL(destination as CFURL, .process, &error) else {
+            throw error?.takeRetainedValue() ?? FontInstallError.registrationFailed as CFError
+        }
+        let descriptor = CTFontManagerCreateFontDescriptorsFromURL(destination as CFURL) as? [CTFontDescriptor]
+        guard let descriptor = descriptor?.first,
+              let name = CTFontDescriptorCopyAttribute(descriptor, kCTFontNameAttribute) as? String else {
+            throw FontInstallError.registrationFailed
+        }
+        customFontName = name
+    }
+
+    public enum FontInstallError: LocalizedError {
+        case unsupportedFormat
+        case registrationFailed
+        public var errorDescription: String? {
+            switch self {
+            case .unsupportedFormat: return "Поддерживаются только файлы .ttf и .otf."
+            case .registrationFailed: return "Не удалось зарегистрировать этот шрифт."
+            }
+        }
+    }
+}
