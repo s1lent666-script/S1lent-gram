@@ -1,0 +1,10 @@
+{
+  "manifest": {
+    "id": "example.hello",
+    "name": "Hello",
+    "version": "1.0.0",
+    "description": "A sample RedGram plugin",
+    "isEnabled": true
+  },
+  "source": "var RedGramPlugin = { onStart: function(api) { api.log('Hello from plugin'); }, onStop: function() {} };"
+}
