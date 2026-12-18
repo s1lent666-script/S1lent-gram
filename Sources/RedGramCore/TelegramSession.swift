@@ -170,22 +170,22 @@ public final class S1lentGramTelegramSession: ObservableObject {
             }
         case .authorizationStateWaitPhoneNumber:
             step = .waitingForPhone
-        case .authorizationStateWaitCode:
+        case .authorizationStateWaitCode(_):
             step = .waitingForCode
-        case .authorizationStateWaitPassword:
+        case .authorizationStateWaitPassword(_):
             step = .waitingForPassword
         case .authorizationStateReady:
             step = .ready
             await loadChats(using: client)
-        case .authorizationStateWaitEmailAddress:
+        case .authorizationStateWaitEmailAddress(_):
             step = .unsupported("Telegram запрашивает адрес электронной почты. Этот вариант авторизации пока не реализован.")
-        case .authorizationStateWaitEmailCode:
+        case .authorizationStateWaitEmailCode(_):
             step = .unsupported("Telegram отправил код на почту. Ввод почтового кода пока не реализован.")
-        case .authorizationStateWaitRegistration:
+        case .authorizationStateWaitRegistration(_):
             step = .unsupported("Для этого номера требуется регистрация нового аккаунта. Этот шаг пока не реализован.")
-        case .authorizationStateWaitOtherDeviceConfirmation:
+        case .authorizationStateWaitOtherDeviceConfirmation(_):
             step = .unsupported("Telegram ожидает подтверждение входа на другом устройстве.")
-        case .authorizationStateWaitPremiumPurchase:
+        case .authorizationStateWaitPremiumPurchase(_):
             step = .unsupported("Telegram требует подтверждение Premium для продолжения входа.")
         case .authorizationStateLoggingOut, .authorizationStateClosing, .authorizationStateClosed:
             step = .notStarted
