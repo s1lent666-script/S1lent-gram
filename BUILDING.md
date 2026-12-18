@@ -1,4 +1,4 @@
-# Building SilentGram
+# Building S1lentGram
 
 The repository includes an XcodeGen project specification (`project.yml`), a SwiftUI app entry point, appearance controls, a local plugin manager, and a GitHub Actions simulator-build workflow.
 
@@ -8,10 +8,10 @@ On a Mac with Xcode and XcodeGen installed:
 
 ```sh
 xcodegen generate
-open SilentGram.xcodeproj
+open S1lentGram.xcodeproj
 ```
 
-Select the SilentGram target, configure signing with your Apple development team, then build for a connected iPhone or archive for distribution.
+Select the S1lentGram target, configure signing with your Apple development team, then build for a connected iPhone or archive for distribution.
 
 ## Current implementation status
 
