@@ -2,10 +2,12 @@ import SwiftUI
 
 public struct RedGramChatListView: View {
     private let chats: [RedGramChat]
+    private let accentColor: Color
     private let onSelect: (RedGramChat) -> Void
 
-    public init(chats: [RedGramChat], onSelect: @escaping (RedGramChat) -> Void = { _ in }) {
+    public init(chats: [RedGramChat], accentColor: Color = .red, onSelect: @escaping (RedGramChat) -> Void = { _ in }) {
         self.chats = chats
+        self.accentColor = accentColor
         self.onSelect = onSelect
     }
 
@@ -15,7 +17,7 @@ public struct RedGramChatListView: View {
                 Button { onSelect(chat) } label: {
                     HStack(spacing: 12) {
                         Circle()
-                            .fill(Color.red.gradient)
+                            .fill(accentColor.gradient)
                             .frame(width: 48, height: 48)
                             .overlay(Text(String(chat.title.prefix(1)).uppercased()).font(.headline).foregroundStyle(.white))
                         VStack(alignment: .leading, spacing: 4) {
@@ -30,7 +32,7 @@ public struct RedGramChatListView: View {
                                 if chat.unreadCount > 0 {
                                     Text("\(chat.unreadCount)").font(.caption2.bold()).foregroundStyle(.white)
                                         .padding(.horizontal, 7).padding(.vertical, 4)
-                                        .background(Color.red, in: Capsule())
+                                        .background(accentColor, in: Capsule())
                                 }
                             }
                         }
@@ -44,7 +46,7 @@ public struct RedGramChatListView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: {}) { Image(systemName: "square.and.pencil") }
-                        .tint(.red)
+                        .tint(accentColor)
                 }
             }
         }
