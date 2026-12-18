@@ -3,10 +3,11 @@ import UniformTypeIdentifiers
 
 public struct RedGramPluginManagerView: View {
     @ObservedObject private var store: PluginStore
+    private let accentColor: Color
     @State private var isImporterPresented = false
     @State private var errorMessage: String?
 
-    public init(store: PluginStore) { self.store = store }
+    public init(store: PluginStore, accentColor: Color = .red) { self.store = store; self.accentColor = accentColor }
 
     public var body: some View {
         NavigationStack {
@@ -27,7 +28,7 @@ public struct RedGramPluginManagerView: View {
                     ForEach(store.plugins) { plugin in
                         HStack(spacing: 12) {
                             Image(systemName: "puzzlepiece.extension.fill")
-                                .font(.title2).foregroundStyle(.red)
+                                .font(.title2).foregroundStyle(accentColor)
                                 .frame(width: 36)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(plugin.name).font(.headline)
@@ -40,7 +41,7 @@ public struct RedGramPluginManagerView: View {
                                 set: { store.setEnabled($0, for: plugin.id) }
                             ))
                             .labelsHidden()
-                            .tint(.red)
+                            .tint(accentColor)
                         }
                         .padding(.vertical, 4)
                     }
