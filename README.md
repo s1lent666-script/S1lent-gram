@@ -1,1 +1,3 @@
-# S1lent-gram
+# SilentGram
+
+A SwiftUI messaging client prototype with a plugin system in development.
