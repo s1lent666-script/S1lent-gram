@@ -139,10 +139,35 @@ public final class PluginStore: ObservableObject {
             let updated = S1lentGramPluginPackage(manifest: manifest, source: package.source)
             let encoded = try JSONEncoder().encode(updated)
             try encoded.write(to: file, options: .atomic)
-            plugins[index].settingValues = values
+
             if plugins[index].isEnabled {
-                try runtime.updateSettings(pluginID: pluginID, settings: resolvedSettings(for: plugins[index]))
+                do {
+                    try runtime.updateSettings(pluginID: pluginID, settings: resolvedSettings(for: manifest))
+                } catch {
+                    // Keep the persisted package and the running plugin in sync if its
+                    // settings-change callback rejects the update.
+                    let rollbackManifest = S1lentGramPlugin(
+                        id: package.manifest.id,
+                        name: package.manifest.name,
+                        version: package.manifest.version,
+                        description: package.manifest.description,
+                        isEnabled: package.manifest.isEnabled,
+                        settings: package.manifest.settings,
+                        settingValues: package.manifest.settingValues
+                    )
+                    let rollback = S1lentGramPluginPackage(manifest: rollbackManifest, source: package.source)
+                    if let rollbackData = try? JSONEncoder().encode(rollback) {
+                        try? rollbackData.write(to: file, options: .atomic)
+                    }
+                    try? runtime.updateSettings(
+                        pluginID: pluginID,
+                        settings: resolvedSettings(for: package.manifest)
+                    )
+                    throw error
+                }
             }
+
+            plugins[index].settingValues = values
             lastError = nil
         } catch {
             lastError = error.localizedDescription
