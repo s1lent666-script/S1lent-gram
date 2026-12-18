@@ -74,7 +74,7 @@ public struct S1lentGramPluginManagerView: View {
                     } label: {
                         Label("Добавить", systemImage: "plus")
                     }
-                    .tint(.red)
+                    .tint(accentColor)
                 }
             }
         }
@@ -128,7 +128,7 @@ public struct S1lentGramPluginManagerView: View {
         } message: {
             Text(errorMessage ?? storeErrorMessage ?? "Неизвестная ошибка")
         }
-        .tint(.red)
+        .tint(accentColor)
     }
 
     private func handleImport(_ result: Result<[URL], Error>) {
