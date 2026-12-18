@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "SilentGram",
+    name: "S1lentGram",
     platforms: [.iOS(.v16)],
     products: [
-        .library(name: "SilentGramCore", targets: ["SilentGramCore"])
+        .library(name: "S1lentGramCore", targets: ["S1lentGramCore"])
     ],
     targets: [
-        .target(name: "SilentGramCore", path: "Sources/RedGramCore")
+        .target(name: "S1lentGramCore", path: "Sources/RedGramCore")
     ]
 )
