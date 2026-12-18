@@ -33,7 +33,7 @@ public final class PluginRuntime {
         guard let settingsJSON = String(data: settingsData, encoding: .utf8) else {
             throw PluginError.invalidManifest
         }
-        context.evaluateScript("RedGram.settings = JSON.parse(\(String(reflecting: settingsJSON)));")
+        context.evaluateScript("RedGram.settings = \(settingsJSON);")
         context.evaluateScript(source)
 
         if let exception = context.exception {
