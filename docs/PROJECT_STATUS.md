@@ -2,7 +2,7 @@
 
 ## Project status
 
-This repository is the working home for the S1lentGram project. It currently contains an early SwiftUI app shell, appearance prototypes, a local plugin manager, and a JavaScriptCore lifecycle scaffold.
+This repository is the working home for the S1lentGram project. It currently contains an early SwiftUI app shell, appearance prototypes, a local plugin manager, and a JavaScriptCore lifecycle scaffold. The iOS app project now declares a pinned TDLibKit dependency for the upcoming Telegram transport integration.
 
 ## Implemented
 
@@ -18,19 +18,22 @@ This repository is the working home for the S1lentGram project. It currently con
 - Plugin identifiers are restricted to safe filename characters to prevent path traversal through crafted package IDs.
 - Plugin packages are capped at 1 MiB, source code at 256 KiB, and manifests enforce bounded setting counts, lengths, options, and saved values.
 - Accent color picker, font import prototype, and motion-driven Gravitation overlay.
+- Pinned TDLibKit Swift Package dependency in the iOS XcodeGen project; the actual account/session integration is still pending.
 
 ## Important limitations
 
 - The plugin bridge currently exposes logging and settings only. There are no Telegram hooks, account APIs, message APIs, network APIs, or permission controls.
 - JavaScriptCore is not a security sandbox. Do not distribute untrusted plugins as safe.
-- Chats are sample data. Telegram authorization, MTProto networking, live chats, and message sending are not implemented.
+- Chats are sample data. Telegram authorization, MTProto networking, live chats, and message sending are not implemented yet.
+- The TDLibKit dependency has been declared but has not yet been confirmed by a successful Xcode build in this repository.
 - Gravitation is a simulated overlay; it does not physically detach every live SwiftUI control.
 - The app has not yet been confirmed to compile, run on a device, or produce an installable IPA.
 
 ## Next steps
 
-1. Get a confirmed Xcode simulator build and fix any compiler issues.
-2. Finish app-wide typography and the Gravitation interaction.
-3. Design a permissioned plugin bridge and add JavaScript execution-time and memory controls.
-4. Implement Telegram authorization and MTProto networking.
-5. Archive, sign, and test the IPA on a physical iPhone.
+1. Confirm XcodeGen resolves the pinned TDLibKit package and that the full iOS app builds.
+2. Implement TDLib client configuration, encrypted local session storage, and Telegram authorization states.
+3. Load real chats and messages and implement message sending.
+4. Design a permissioned plugin bridge and add JavaScript execution-time and memory controls.
+5. Finish app-wide typography and the Gravitation interaction.
+6. Archive, sign, and test the IPA on a physical iPhone.
