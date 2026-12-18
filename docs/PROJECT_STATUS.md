@@ -2,22 +2,31 @@
 
 ## Project status
 
-This repository is the working home for the S1lent-gram project.
+This repository is the working home for the S1lent-gram project. It currently contains an early SwiftUI app shell, appearance prototypes, a local plugin manager, and a JavaScriptCore lifecycle scaffold.
 
-## Planned architecture
+## Implemented
 
-- iOS application shell and Telegram-style interface.
-- Plugin management screen labeled “Управление плагинами”.
-- JavaScript-based plugin runtime with a documented plugin API.
-- Plugin settings exposed by plugins when available.
+- SwiftUI app shell with Chats, Plugins, and Settings tabs.
+- Plugin import from a single-file JSON `.plugin` document.
+- Plugin manifest validation and persistent installation in Application Support.
+- Enable/disable controls with persisted state and `onStart` / `onStop` lifecycle callbacks.
+- Per-plugin settings schema: text fields, toggles, and selection lists.
+- Settings editor in the plugin manager; values persist and are exposed as `api.settings`.
+- Active plugins receive `onSettingsChanged(api)` after a setting is changed.
+- Accent color picker, font import prototype, and motion-driven Gravitation overlay.
 
-## Build notes
+## Important limitations
 
-A source project must be compiled and signed to produce an installable iOS IPA. Resource files alone do not create executable app features.
+- The plugin bridge currently exposes logging and settings only. There are no Telegram hooks, account APIs, message APIs, network APIs, or permission controls.
+- JavaScriptCore is not a security sandbox. Do not distribute untrusted plugins as safe.
+- Chats are sample data. Telegram authorization, MTProto networking, live chats, and message sending are not implemented.
+- Gravitation is a simulated overlay; it does not physically detach every live SwiftUI control.
+- The app has not yet been confirmed to compile, run on a device, or produce an installable IPA.
 
 ## Next steps
 
-1. Inspect and identify the existing application source and build system.
-2. Implement the plugin loader and lifecycle.
-3. Add plugin management UI and per-plugin settings.
-4. Build, test, and sign the iOS app.
+1. Get a confirmed Xcode simulator build and fix any compiler issues.
+2. Finish app-wide typography and the Gravitation interaction.
+3. Design a permissioned plugin bridge and plugin settings validation.
+4. Implement Telegram authorization and MTProto networking.
+5. Archive, sign, and test the IPA on a physical iPhone.
