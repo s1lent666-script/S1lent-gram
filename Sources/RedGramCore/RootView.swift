@@ -1,15 +1,15 @@
 import SwiftUI
 
-public struct SilentGramRootView: View {
+public struct S1lentGramRootView: View {
     @StateObject private var pluginStore: PluginStore
-    @StateObject private var appearance: SilentGramAppearance
-    @StateObject private var motion = SilentGramMotionController()
-    private let chats: [SilentGramChat]
+    @StateObject private var appearance: S1lentGramAppearance
+    @StateObject private var motion = S1lentGramMotionController()
+    private let chats: [S1lentGramChat]
 
     public init(
-        chats: [SilentGramChat] = [],
+        chats: [S1lentGramChat] = [],
         pluginStore: PluginStore = PluginStore(),
-        appearance: SilentGramAppearance = SilentGramAppearance()
+        appearance: S1lentGramAppearance = S1lentGramAppearance()
     ) {
         self.chats = chats
         _pluginStore = StateObject(wrappedValue: pluginStore)
@@ -19,17 +19,17 @@ public struct SilentGramRootView: View {
     public var body: some View {
         ZStack {
             TabView {
-                SilentGramChatListView(chats: chats, accentColor: appearance.accentColor)
+                S1lentGramChatListView(chats: chats, accentColor: appearance.accentColor)
                     .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
-                SilentGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
+                S1lentGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
                     .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
-                SilentGramSettingsView(appearance: appearance)
+                S1lentGramSettingsView(appearance: appearance)
                     .tabItem { Label("Настройки", systemImage: "gearshape.fill") }
             }
             .tint(appearance.accentColor)
 
             if appearance.gravityEnabled {
-                SilentGramGravityOverlay(motion: motion)
+                S1lentGramGravityOverlay(motion: motion)
             }
         }
         .tint(appearance.accentColor)
