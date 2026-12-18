@@ -4,8 +4,7 @@ import Foundation
 import JavaScriptCore
 #endif
 
-/// Minimal JavaScript runtime foundation. The host app must provide a sandboxed API
-/// and explicit permissions before loading third-party plugins.
+/// Small JavaScriptCore host. This is not a security sandbox.
 public final class PluginRuntime {
     public init() {}
 
@@ -17,19 +16,42 @@ public final class PluginRuntime {
         context.exceptionHandler = { _, exception in
             if let exception { NSLog("RedGram plugin error: %@", exception.toString()) }
         }
-        context.evaluateScript("var RedGram = { log: function(message) { /* host logging bridge will be injected here */ } };")
+
+        let logBlock: @convention(block) (String) -> Void = { message in
+            NSLog("[RedGram plugin] %@", message)
+        }
+        context.setObject(logBlock, forKeyedSubscript: "redGramHostLog" as NSString)
+        context.evaluateScript("var RedGram = { log: function(message) { redGramHostLog(String(message)); } };")
         context.evaluateScript(source)
+
         if let exception = context.exception {
             throw PluginError.scriptFailed(exception.toString())
+        }
+        guard let plugin = context.objectForKeyedSubscript("RedGramPlugin"),
+              !plugin.isUndefined, !plugin.isNull else {
+            throw PluginError.scriptFailed("Plugin must define a global RedGramPlugin object.")
         }
         contexts[pluginID] = context
     }
 
-    public func call(pluginID: String, function: String) throws {
-        guard let context = contexts[pluginID], let callback = context.objectForKeyedSubscript(function), !callback.isUndefined else {
-            throw PluginError.scriptFailed("Plugin callback not found: \(function)")
+    public func start(pluginID: String) throws {
+        try invokeLifecycle(pluginID: pluginID, method: "onStart", arguments: [
+            contexts[pluginID]?.objectForKeyedSubscript("RedGram") ?? NSNull()
+        ])
+    }
+
+    public func stop(pluginID: String) throws {
+        try invokeLifecycle(pluginID: pluginID, method: "onStop", arguments: [])
+    }
+
+    private func invokeLifecycle(pluginID: String, method: String, arguments: [Any]) throws {
+        guard let context = contexts[pluginID],
+              let plugin = context.objectForKeyedSubscript("RedGramPlugin"),
+              let callback = plugin.forProperty(method),
+              callback.isObject else {
+            return
         }
-        callback.call(withArguments: [])
+        callback.call(withArguments: arguments)
         if let exception = context.exception {
             throw PluginError.scriptFailed(exception.toString())
         }
@@ -40,7 +62,8 @@ public final class PluginRuntime {
     }
     #else
     public func load(pluginID: String, source: String) throws { throw PluginError.javascriptUnavailable }
-    public func call(pluginID: String, function: String) throws { throw PluginError.javascriptUnavailable }
+    public func start(pluginID: String) throws { throw PluginError.javascriptUnavailable }
+    public func stop(pluginID: String) throws { throw PluginError.javascriptUnavailable }
     public func unload(pluginID: String) {}
     #endif
 }
