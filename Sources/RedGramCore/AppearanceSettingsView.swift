@@ -1,12 +1,12 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-public struct RedGramSettingsView: View {
-    @ObservedObject private var appearance: RedGramAppearance
+public struct SilentGramSettingsView: View {
+    @ObservedObject private var appearance: SilentGramAppearance
     @State private var isFontImporterPresented = false
     @State private var message: String?
 
-    public init(appearance: RedGramAppearance) {
+    public init(appearance: SilentGramAppearance) {
         self.appearance = appearance
     }
 
@@ -21,7 +21,7 @@ public struct RedGramSettingsView: View {
         NavigationStack {
             Form {
                 Section("Цвет интерфейса") {
-                    ColorPicker("Основной цвет RedGram", selection: accentBinding, supportsOpacity: false)
+                    ColorPicker("Основной цвет SilentGram", selection: accentBinding, supportsOpacity: false)
                     HStack {
                         Text("Предпросмотр")
                         Spacer()
