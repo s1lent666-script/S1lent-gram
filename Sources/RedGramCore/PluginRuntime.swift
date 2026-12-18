@@ -5,6 +5,7 @@ import JavaScriptCore
 #endif
 
 /// Small JavaScriptCore host. This is not a security sandbox.
+@MainActor
 public final class PluginRuntime {
     public init() {}
 
@@ -12,9 +13,15 @@ public final class PluginRuntime {
     private var contexts: [String: JSContext] = [:]
 
     public func load(pluginID: String, source: String) throws {
-        let context = JSContext()!
+        let context = JSContext()
+        guard let context else {
+            throw PluginError.javascriptUnavailable
+        }
+
         context.exceptionHandler = { _, exception in
-            if let exception { NSLog("RedGram plugin error: %@", exception.toString()) }
+            if let exception {
+                NSLog("RedGram plugin error: %@", exception.toString())
+            }
         }
 
         let logBlock: @convention(block) (String) -> Void = { message in
@@ -29,15 +36,16 @@ public final class PluginRuntime {
         }
         guard let plugin = context.objectForKeyedSubscript("RedGramPlugin"),
               !plugin.isUndefined, !plugin.isNull else {
-            throw PluginError.scriptFailed("Plugin must define a global RedGramPlugin object.")
+            throw PluginError.scriptFailed("Плагин должен объявить глобальный объект RedGramPlugin.")
         }
+
         contexts[pluginID] = context
     }
 
     public func start(pluginID: String) throws {
-        try invokeLifecycle(pluginID: pluginID, method: "onStart", arguments: [
-            contexts[pluginID]?.objectForKeyedSubscript("RedGram") ?? NSNull()
-        ])
+        guard let context = contexts[pluginID] else { return }
+        let api = context.objectForKeyedSubscript("RedGram") ?? JSValue(undefinedIn: context)
+        try invokeLifecycle(pluginID: pluginID, method: "onStart", arguments: [api as Any])
     }
 
     public func stop(pluginID: String) throws {
@@ -51,6 +59,8 @@ public final class PluginRuntime {
               callback.isObject else {
             return
         }
+
+        context.exception = nil
         callback.call(withArguments: arguments)
         if let exception = context.exception {
             throw PluginError.scriptFailed(exception.toString())
