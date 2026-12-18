@@ -1,15 +1,15 @@
 import SwiftUI
 
 @main
-struct RedGramApp: App {
+struct SilentGramApp: App {
     private let sampleChats = [
-        RedGramChat(id: "saved", title: "Избранное", lastMessage: "Заметки и сохранённые сообщения", unreadCount: 0, isPinned: true),
-        RedGramChat(id: "redgram", title: "RedGram", lastMessage: "Добро пожаловать в RedGram", unreadCount: 1)
+        SilentGramChat(id: "saved", title: "Избранное", lastMessage: "Заметки и сохранённые сообщения", unreadCount: 0, isPinned: true),
+        SilentGramChat(id: "silentgram", title: "SilentGram", lastMessage: "Добро пожаловать в SilentGram", unreadCount: 1)
     ]
 
     var body: some Scene {
         WindowGroup {
-            RedGramRootView(chats: sampleChats)
+            SilentGramRootView(chats: sampleChats)
         }
     }
 }
