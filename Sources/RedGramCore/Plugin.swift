@@ -1,6 +1,6 @@
 import Foundation
 
-public struct SilentGramPluginSetting: Identifiable, Codable, Equatable {
+public struct S1lentGramPluginSetting: Identifiable, Codable, Equatable {
     public enum Kind: String, Codable {
         case text
         case toggle
@@ -36,13 +36,13 @@ public struct SilentGramPluginSetting: Identifiable, Codable, Equatable {
     }
 }
 
-public struct SilentGramPlugin: Identifiable, Codable, Equatable {
+public struct S1lentGramPlugin: Identifiable, Codable, Equatable {
     public let id: String
     public let name: String
     public let version: String
     public let description: String
     public var isEnabled: Bool
-    public var settings: [SilentGramPluginSetting]
+    public var settings: [S1lentGramPluginSetting]
     public var settingValues: [String: String]
 
     public init(
@@ -51,7 +51,7 @@ public struct SilentGramPlugin: Identifiable, Codable, Equatable {
         version: String,
         description: String,
         isEnabled: Bool = true,
-        settings: [SilentGramPluginSetting] = [],
+        settings: [S1lentGramPluginSetting] = [],
         settingValues: [String: String] = [:]
     ) {
         self.id = id
@@ -74,24 +74,24 @@ public struct SilentGramPlugin: Identifiable, Codable, Equatable {
         version = try values.decode(String.self, forKey: .version)
         description = try values.decodeIfPresent(String.self, forKey: .description) ?? ""
         isEnabled = try values.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
-        settings = try values.decodeIfPresent([SilentGramPluginSetting].self, forKey: .settings) ?? []
+        settings = try values.decodeIfPresent([S1lentGramPluginSetting].self, forKey: .settings) ?? []
         settingValues = try values.decodeIfPresent([String: String].self, forKey: .settingValues) ?? [:]
     }
 }
 
-public struct SilentGramPluginPackage: Codable {
-    public let manifest: SilentGramPlugin
+public struct S1lentGramPluginPackage: Codable {
+    public let manifest: S1lentGramPlugin
     public let source: String
 
-    public init(manifest: SilentGramPlugin, source: String) {
+    public init(manifest: S1lentGramPlugin, source: String) {
         self.manifest = manifest
         self.source = source
     }
 
-    public static func decode(_ data: Data) throws -> SilentGramPluginPackage {
-        let package: SilentGramPluginPackage
+    public static func decode(_ data: Data) throws -> S1lentGramPluginPackage {
+        let package: S1lentGramPluginPackage
         do {
-            package = try JSONDecoder().decode(SilentGramPluginPackage.self, from: data)
+            package = try JSONDecoder().decode(S1lentGramPluginPackage.self, from: data)
         } catch {
             throw PluginError.invalidManifest
         }
