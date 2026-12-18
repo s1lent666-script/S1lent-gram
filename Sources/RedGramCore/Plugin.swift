@@ -14,6 +14,19 @@ public struct RedGramPlugin: Identifiable, Codable, Equatable {
         self.description = description
         self.isEnabled = isEnabled
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, version, description, isEnabled
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        name = try values.decode(String.self, forKey: .name)
+        version = try values.decode(String.self, forKey: .version)
+        description = try values.decodeIfPresent(String.self, forKey: .description) ?? ""
+        isEnabled = try values.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+    }
 }
 
 public struct RedGramPluginPackage: Codable {
@@ -36,7 +49,7 @@ public struct RedGramPluginPackage: Codable {
             package.manifest.id.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
         guard idIsValid,
               !package.manifest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              !package.manifest.version.isEmpty,
+              !package.manifest.version.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               !package.source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw PluginError.invalidManifest
         }
