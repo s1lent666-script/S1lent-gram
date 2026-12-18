@@ -107,6 +107,9 @@ public struct S1lentGramGravityOverlay: View {
         .allowsHitTesting(false)
         .opacity(motion.isScattered ? 1 : 0)
         .animation(.spring(response: 0.7, dampingFraction: 0.82), value: motion.isScattered)
+        .onChange(of: motion.isScattered) { scattered in
+            if scattered { startDate = Date() }
+        }
         .accessibilityHidden(true)
     }
 
