@@ -105,7 +105,7 @@ public struct RedGramPluginManagerView: View {
                 pluginPendingRemoval = nil
             }
         } message: {
-            Text("«\\(pluginPendingRemoval?.name ?? "Плагин")» будет удалён с устройства вместе с его настройками.")
+            Text("«\(pluginPendingRemoval?.name ?? "Плагин")» будет удалён с устройства вместе с его настройками.")
         }
         .sheet(item: $selectedPlugin) { plugin in
             NavigationStack {
