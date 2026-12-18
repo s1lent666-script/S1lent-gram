@@ -111,6 +111,9 @@ public final class PluginStore: ObservableObject {
             let encoded = try JSONEncoder().encode(updated)
             try encoded.write(to: file, options: .atomic)
             plugins[index].settingValues = values
+            if plugins[index].isEnabled {
+                try runtime.updateSettings(pluginID: pluginID, settings: resolvedSettings(for: plugins[index]))
+            }
             lastError = nil
         } catch {
             lastError = error.localizedDescription
