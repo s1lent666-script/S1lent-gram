@@ -1,8 +1,8 @@
-# SilentGram
+# S1lentGram
 
 ## Project status
 
-This repository is the working home for the S1lent-gram project. It currently contains an early SwiftUI app shell, appearance prototypes, a local plugin manager, and a JavaScriptCore lifecycle scaffold.
+This repository is the working home for the S1lentGram project. It currently contains an early SwiftUI app shell, appearance prototypes, a local plugin manager, and a JavaScriptCore lifecycle scaffold.
 
 ## Implemented
 
