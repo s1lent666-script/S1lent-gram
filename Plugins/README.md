@@ -1,4 +1,4 @@
-# RedGram plugins
+# SilentGram plugins
 
 Plugins are JavaScript files loaded by the application’s plugin runtime.
 
@@ -9,7 +9,7 @@ export default {
   id: "example.plugin",
   name: "Example plugin",
   version: "1.0.0",
-  description: "A starter RedGram plugin",
+  description: "A starter SilentGram plugin",
   settings: [],
   onStart(api) {
     api.log("Example plugin started");
