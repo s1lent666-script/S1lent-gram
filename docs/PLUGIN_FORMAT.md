@@ -1,4 +1,4 @@
-# SilentGram .plugin format
+# S1lentGram .plugin format
 
 A `.plugin` file is a single UTF-8 JSON document with a manifest and JavaScript source.
 
@@ -8,7 +8,7 @@ A `.plugin` file is a single UTF-8 JSON document with a manifest and JavaScript 
     "id": "example.hello",
     "name": "Hello",
     "version": "1.0.0",
-    "description": "A sample SilentGram plugin",
+    "description": "A sample S1lentGram plugin",
     "isEnabled": true,
     "settings": [
       { "id": "nickname", "title": "Имя", "kind": "text", "defaultValue": "Гость" },
@@ -16,7 +16,7 @@ A `.plugin` file is a single UTF-8 JSON document with a manifest and JavaScript 
       { "id": "style", "title": "Стиль", "kind": "select", "defaultValue": "classic", "options": ["classic", "modern"] }
     ]
   },
-  "source": "var SilentGramPlugin = { onStart: function(api) { api.log('Hello, ' + api.settings.nickname); }, onStop: function() {} };"
+  "source": "var S1lentGramPlugin = { onStart: function(api) { api.log('Hello, ' + api.settings.nickname); }, onStop: function() {} };"
 }
 ```
 
@@ -31,7 +31,7 @@ A `.plugin` file is a single UTF-8 JSON document with a manifest and JavaScript 
 
 ## JavaScript API
 
-The global `SilentGramPlugin` object may define `onStart(api)` and `onStop()`.
+The global `S1lentGramPlugin` object may define `onStart(api)` and `onStop()`.
 
 - `api.log(message)` writes to the app log.
 - `api.settings` is a read-only-by-convention object containing the saved settings for this plugin. Example: `api.settings.nickname`.
