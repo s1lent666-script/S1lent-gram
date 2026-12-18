@@ -108,10 +108,11 @@ public struct S1lentGramPluginPackage: Codable {
             manifest.id.rangeOfCharacter(from: allowedIDCharacters.inverted) == nil
 
         let settingIDs = manifest.settings.map(\.id)
+        let allowedSettingIDCharacters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
         let settingsAreValid = manifest.settings.count <= 32 &&
             settingIDs.allSatisfy {
                 !$0.isEmpty && $0.count <= 64 &&
-                $0.rangeOfCharacter(from: .whitespacesAndNewlines) == nil
+                $0.rangeOfCharacter(from: allowedSettingIDCharacters.inverted) == nil
             } &&
             Set(settingIDs).count == settingIDs.count &&
             manifest.settings.allSatisfy { setting in
@@ -130,8 +131,7 @@ public struct S1lentGramPluginPackage: Codable {
                     defaultIsValid = !setting.options.isEmpty &&
                         optionsAreValid && setting.options.contains(setting.defaultValue)
                 }
-                return titleIsValid && defaultIsValid &&
-                    (setting.kind != .select || optionsAreValid)
+                return titleIsValid && defaultIsValid && optionsAreValid
             }
 
         let savedValuesAreValid = manifest.settingValues.allSatisfy { key, value in

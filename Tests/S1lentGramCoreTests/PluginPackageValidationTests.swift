@@ -97,4 +97,27 @@ final class PluginPackageValidationTests: XCTestCase {
 
         XCTAssertThrowsError(try S1lentGramPluginPackage.decode(data))
     }
+    func testRejectsSettingIdentifierWithUnsafeCharacters() throws {
+        let setting = S1lentGramPluginSetting(
+            id: "setting/name",
+            title: "Invalid ID",
+            kind: .text
+        )
+        let data = try encodedPackage(settings: [setting])
+
+        XCTAssertThrowsError(try S1lentGramPluginPackage.decode(data))
+    }
+
+    func testRejectsOptionsOverflowEvenForTextSetting() throws {
+        let setting = S1lentGramPluginSetting(
+            id: "text",
+            title: "Text",
+            kind: .text,
+            options: (0..<33).map { "option-\\($0)" }
+        )
+        let data = try encodedPackage(settings: [setting])
+
+        XCTAssertThrowsError(try S1lentGramPluginPackage.decode(data))
+    }
+
 }
