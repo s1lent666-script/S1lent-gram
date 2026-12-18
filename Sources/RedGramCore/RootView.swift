@@ -37,7 +37,17 @@ public struct S1lentGramRootView: View {
         }
         .tint(appearance.accentColor)
         .environment(\.font, appearance.customFontName.map { Font.custom($0, size: 17) } ?? .body)
-        .onAppear { motion.start() }
+        .onAppear {
+            if appearance.gravityEnabled { motion.start() }
+        }
+        .onChange(of: appearance.gravityEnabled) { enabled in
+            if enabled {
+                motion.start()
+            } else {
+                motion.stop()
+                motion.isScattered = false
+            }
+        }
         .onDisappear { motion.stop() }
     }
 }
