@@ -2,7 +2,7 @@ import SwiftUI
 import CoreMotion
 
 @MainActor
-final class SilentGramMotionController: ObservableObject {
+final class S1lentGramMotionController: ObservableObject {
     @Published var isScattered = false
     @Published var tilt = CGSize.zero
 
@@ -49,8 +49,8 @@ private struct GravityFragment: Identifiable {
     let delay: Double
 }
 
-public struct SilentGramGravityOverlay: View {
-    @ObservedObject var motion: SilentGramMotionController
+public struct S1lentGramGravityOverlay: View {
+    @ObservedObject var motion: S1lentGramMotionController
     @State private var startDate = Date()
 
     private let fragments: [GravityFragment] = (0..<34).map { index in
