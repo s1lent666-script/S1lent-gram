@@ -28,10 +28,28 @@ public final class S1lentGramTelegramSession: ObservableObject {
     private var manager: TDLibClientManager?
     private var client: TDLibClient?
     private var didSendParameters = false
+    private var authConfiguration: (apiID: Int, apiHash: String, paths: (database: URL, files: URL), key: Data)?
 
     public init() {}
 
     public func start() async {
+        if let client, let configuration = authConfiguration {
+            step = .starting
+            do {
+                let state = try await client.getAuthorizationState()
+                await handle(
+                    state,
+                    client: client,
+                    apiID: configuration.apiID,
+                    apiHash: configuration.apiHash,
+                    paths: configuration.paths,
+                    key: configuration.key
+                )
+            } catch {
+                step = .failed(error.localizedDescription)
+            }
+            return
+        }
         guard client == nil else { return }
         guard let apiIDText = S1lentGramCredentialStore.read(account: "telegram.api_id"),
               let apiID = Int(apiIDText),
@@ -68,6 +86,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
                 }
             }
             client = newClient
+            authConfiguration = (apiID: apiID, apiHash: apiHash, paths: paths, key: key)
             let state = try await newClient.getAuthorizationState()
             await handle(state, client: newClient, apiID: apiID, apiHash: apiHash, paths: paths, key: key)
         } catch {
@@ -146,6 +165,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
                     useTestDc: false
                 )
             } catch {
+                didSendParameters = false
                 step = .failed(error.localizedDescription)
             }
         case .authorizationStateWaitPhoneNumber:
