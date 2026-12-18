@@ -4,21 +4,21 @@ import CoreText
 import UIKit
 
 @MainActor
-public final class SilentGramAppearance: ObservableObject {
+public final class S1lentGramAppearance: ObservableObject {
     @Published public var accentHex: String {
-        didSet { UserDefaults.standard.set(accentHex, forKey: "silentgram.accentHex") }
+        didSet { UserDefaults.standard.set(accentHex, forKey: "s1lentgram.accentHex") }
     }
     @Published public var customFontName: String? {
-        didSet { UserDefaults.standard.set(customFontName, forKey: "silentgram.customFontName") }
+        didSet { UserDefaults.standard.set(customFontName, forKey: "s1lentgram.customFontName") }
     }
     @Published public var gravityEnabled: Bool {
-        didSet { UserDefaults.standard.set(gravityEnabled, forKey: "silentgram.gravityEnabled") }
+        didSet { UserDefaults.standard.set(gravityEnabled, forKey: "s1lentgram.gravityEnabled") }
     }
 
     public init() {
-        accentHex = UserDefaults.standard.string(forKey: "silentgram.accentHex") ?? "#E53935"
-        customFontName = UserDefaults.standard.string(forKey: "silentgram.customFontName")
-        gravityEnabled = UserDefaults.standard.object(forKey: "silentgram.gravityEnabled") as? Bool ?? true
+        accentHex = UserDefaults.standard.string(forKey: "s1lentgram.accentHex") ?? "#E53935"
+        customFontName = UserDefaults.standard.string(forKey: "s1lentgram.customFontName")
+        gravityEnabled = UserDefaults.standard.object(forKey: "s1lentgram.gravityEnabled") as? Bool ?? true
     }
 
     public var accentColor: Color {
@@ -46,7 +46,7 @@ public final class SilentGramAppearance: ObservableObject {
             appropriateFor: nil,
             create: true
         )
-        let directory = root.appendingPathComponent("SilentGram/Fonts", isDirectory: true)
+        let directory = root.appendingPathComponent("S1lentGram/Fonts", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let destination = directory.appendingPathComponent(sourceURL.lastPathComponent)
         if FileManager.default.fileExists(atPath: destination.path) {
