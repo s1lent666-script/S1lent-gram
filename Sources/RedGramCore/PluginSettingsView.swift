@@ -12,11 +12,18 @@ public struct RedGramPluginSettingsView: View {
     public var body: some View {
         Form {
             if plugin.settings.isEmpty {
-                ContentUnavailableView(
-                    "Нет настроек",
-                    systemImage: "slider.horizontal.3",
-                    description: Text("Разработчик этого плагина пока не добавил параметры.")
-                )
+                VStack(spacing: 10) {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 30))
+                        .foregroundStyle(.secondary)
+                    Text("Нет настроек").font(.headline)
+                    Text("Разработчик этого плагина пока не добавил параметры.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 30)
             } else {
                 ForEach(plugin.settings) { setting in
                     settingRow(setting)
