@@ -1,15 +1,15 @@
 import SwiftUI
 
-public struct RedGramRootView: View {
+public struct SilentGramRootView: View {
     @StateObject private var pluginStore: PluginStore
-    @StateObject private var appearance: RedGramAppearance
-    @StateObject private var motion = RedGramMotionController()
-    private let chats: [RedGramChat]
+    @StateObject private var appearance: SilentGramAppearance
+    @StateObject private var motion = SilentGramMotionController()
+    private let chats: [SilentGramChat]
 
     public init(
-        chats: [RedGramChat] = [],
+        chats: [SilentGramChat] = [],
         pluginStore: PluginStore = PluginStore(),
-        appearance: RedGramAppearance = RedGramAppearance()
+        appearance: SilentGramAppearance = SilentGramAppearance()
     ) {
         self.chats = chats
         _pluginStore = StateObject(wrappedValue: pluginStore)
@@ -19,17 +19,17 @@ public struct RedGramRootView: View {
     public var body: some View {
         ZStack {
             TabView {
-                RedGramChatListView(chats: chats, accentColor: appearance.accentColor)
+                SilentGramChatListView(chats: chats, accentColor: appearance.accentColor)
                     .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
-                RedGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
+                SilentGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
                     .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
-                RedGramSettingsView(appearance: appearance)
+                SilentGramSettingsView(appearance: appearance)
                     .tabItem { Label("Настройки", systemImage: "gearshape.fill") }
             }
             .tint(appearance.accentColor)
 
             if appearance.gravityEnabled {
-                RedGramGravityOverlay(motion: motion)
+                SilentGramGravityOverlay(motion: motion)
             }
         }
         .tint(appearance.accentColor)
