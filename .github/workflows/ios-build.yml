@@ -24,6 +24,9 @@ jobs:
           xcodebuild -version
           xcode-select -p
 
+      - name: Run plugin package validation tests
+        run: swift test
+
       - name: Install XcodeGen
         run: brew install xcodegen
 

@@ -8,7 +8,13 @@ let package = Package(
         .library(name: "S1lentGramCore", targets: ["S1lentGramCore"])
     ],
     targets: [
-        .target(name: "S1lentGramCore", path: "Sources/RedGramCore"),
+        // Keep the portable package-validation model independently testable on CI.
+        // The full SwiftUI application is built by the Xcode project.
+        .target(
+            name: "S1lentGramCore",
+            path: "Sources/RedGramCore",
+            sources: ["Plugin.swift"]
+        ),
         .testTarget(
             name: "S1lentGramCoreTests",
             dependencies: ["S1lentGramCore"],
