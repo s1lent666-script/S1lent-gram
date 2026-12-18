@@ -20,6 +20,20 @@ public struct RedGramPluginSetting: Identifiable, Codable, Equatable {
         self.defaultValue = defaultValue
         self.options = options
     }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, title, kind, defaultValue, options
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(String.self, forKey: .id)
+        title = try values.decode(String.self, forKey: .title)
+        kind = try values.decode(Kind.self, forKey: .kind)
+        options = try values.decodeIfPresent([String].self, forKey: .options) ?? []
+        let fallback = kind == .toggle ? "false" : (kind == .select ? (options.first ?? "") : "")
+        defaultValue = try values.decodeIfPresent(String.self, forKey: .defaultValue) ?? fallback
+    }
 }
 
 public struct RedGramPlugin: Identifiable, Codable, Equatable {
