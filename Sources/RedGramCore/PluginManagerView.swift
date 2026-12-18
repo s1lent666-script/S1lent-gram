@@ -8,6 +8,7 @@ public struct RedGramPluginManagerView: View {
     @State private var errorMessage: String?
     @State private var storeErrorMessage: String?
     @State private var selectedPlugin: RedGramPlugin?
+    @State private var pluginPendingRemoval: RedGramPlugin?
 
     public init(store: PluginStore, accentColor: Color = .red) { self.store = store; self.accentColor = accentColor }
 
@@ -55,6 +56,13 @@ public struct RedGramPluginManagerView: View {
                             .tint(accentColor)
                         }
                         .padding(.vertical, 4)
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                pluginPendingRemoval = plugin
+                            } label: {
+                                Label("Удалить", systemImage: "trash")
+                            }
+                        }
                     }
                 }
             }
@@ -76,6 +84,29 @@ public struct RedGramPluginManagerView: View {
             allowsMultipleSelection: false,
             onCompletion: handleImport
         )
+        .confirmationDialog(
+            "Удалить плагин?",
+            isPresented: Binding(
+                get: { pluginPendingRemoval != nil },
+                set: { if !$0 { pluginPendingRemoval = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Удалить", role: .destructive) {
+                guard let plugin = pluginPendingRemoval else { return }
+                do {
+                    try store.removePlugin(with: plugin.id)
+                } catch {
+                    errorMessage = error.localizedDescription
+                }
+                pluginPendingRemoval = nil
+            }
+            Button("Отмена", role: .cancel) {
+                pluginPendingRemoval = nil
+            }
+        } message: {
+            Text("«\\(pluginPendingRemoval?.name ?? "Плагин")» будет удалён с устройства вместе с его настройками.")
+        }
         .sheet(item: $selectedPlugin) { plugin in
             NavigationStack {
                 RedGramPluginSettingsView(plugin: plugin, store: store)
