@@ -73,7 +73,7 @@ public struct RedGramPluginManagerView: View {
             get: { errorMessage != nil || storeErrorMessage != nil },
             set: { if !$0 { errorMessage = nil; storeErrorMessage = nil } }
         )) {
-            Button("ОК", role: .cancel) { errorMessage = nil }
+            Button("ОК", role: .cancel) { errorMessage = nil; storeErrorMessage = nil }
         } message: {
             Text(errorMessage ?? storeErrorMessage ?? "Неизвестная ошибка")
         }
