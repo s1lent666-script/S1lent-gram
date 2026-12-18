@@ -1,9 +1,10 @@
 # S1lentGramCore
 
-Initial Swift package foundation for the iOS client.
+Shared Swift package source for the S1lentGram iOS app.
 
-- `S1lentGramPlugin`: plugin metadata and enabled state.
-- `PluginStore`: in-memory plugin registry.
-- `PluginRuntime`: JavaScriptCore execution context on Apple platforms.
+- `S1lentGramPlugin` and `S1lentGramPluginPackage` define and validate the `.plugin` package format.
+- `PluginStore` installs, persists, enables, disables, removes, and restores plugins and their settings.
+- `PluginRuntime` hosts JavaScriptCore lifecycle callbacks on Apple platforms.
+- SwiftUI views provide the chat list, plugin manager, settings editor, appearance settings, and Gravitation effect.
 
-This is not yet a complete iOS app or a secure third-party plugin platform. Before shipping, the app needs a real Xcode application target, sandboxed plugin API, permission model, persistent storage, lifecycle integration, and tests. The runtime currently executes JavaScript in a separate context but does not yet implement a complete manifest loader or settings bridge.
+The runtime currently exposes logging and plugin settings only. JavaScriptCore is not a security sandbox, and Telegram authorization, networking, and live message APIs are not implemented.

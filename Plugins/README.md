@@ -21,3 +21,11 @@ var S1lentGramPlugin = {
 ```
 
 This JavaScript source is not itself an installable package. Put it in the JSON `source` field alongside a valid manifest. The current host API exposes logging and plugin settings only; Telegram, network, and filesystem APIs are not available.
+
+
+## Package limits
+
+- Maximum package size: 1 MiB.
+- Maximum JavaScript source: 256 KiB.
+- Up to 32 settings, with validated IDs, labels, options, defaults, and saved values.
+- JavaScriptCore is not a security sandbox; these size limits do not impose execution-time or memory limits.

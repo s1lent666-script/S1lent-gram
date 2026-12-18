@@ -16,6 +16,7 @@ This repository is the working home for the S1lentGram project. It currently con
 - Plugin setting values are validated by type: toggles accept only true/false, selection values must match declared options, and text values are capped at 4,096 characters.
 - Plugins can be removed with a confirmation; removal stops the active runtime and deletes the local package and its saved settings.
 - Plugin identifiers are restricted to safe filename characters to prevent path traversal through crafted package IDs.
+- Plugin packages are capped at 1 MiB, source code at 256 KiB, and manifests enforce bounded setting counts, lengths, options, and saved values.
 - Accent color picker, font import prototype, and motion-driven Gravitation overlay.
 
 ## Important limitations
@@ -30,6 +31,6 @@ This repository is the working home for the S1lentGram project. It currently con
 
 1. Get a confirmed Xcode simulator build and fix any compiler issues.
 2. Finish app-wide typography and the Gravitation interaction.
-3. Design a permissioned plugin bridge and plugin settings validation.
+3. Design a permissioned plugin bridge and add JavaScript execution-time and memory controls.
 4. Implement Telegram authorization and MTProto networking.
 5. Archive, sign, and test the IPA on a physical iPhone.
