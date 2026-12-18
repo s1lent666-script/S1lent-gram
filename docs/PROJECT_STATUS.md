@@ -19,6 +19,7 @@ This repository is the working home for the S1lentGram project. It currently con
 - Plugin packages are capped at 1 MiB, source code at 256 KiB, and manifests enforce bounded setting counts, lengths, options, and saved values.
 - Accent color picker, font import prototype, and motion-driven Gravitation overlay.
 - Pinned TDLibKit Swift Package dependency in the iOS XcodeGen project; the actual account/session integration is still pending.
+- Telegram API ID and API Hash setup screen; credentials are stored in the iOS Keychain and are not written to UserDefaults or repository files.
 
 ## Important limitations
 
@@ -32,7 +33,7 @@ This repository is the working home for the S1lentGram project. It currently con
 ## Next steps
 
 1. Confirm XcodeGen resolves the pinned TDLibKit package and that the full iOS app builds.
-2. Implement TDLib client configuration, encrypted local session storage, and Telegram authorization states.
+2. Connect the Keychain credentials screen to TDLib client configuration, then implement encrypted local session storage and Telegram authorization states.
 3. Load real chats and messages and implement message sending.
 4. Design a permissioned plugin bridge and add JavaScript execution-time and memory controls.
 5. Finish app-wide typography and the Gravitation interaction.

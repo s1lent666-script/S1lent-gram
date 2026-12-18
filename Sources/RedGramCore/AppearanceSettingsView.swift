@@ -20,6 +20,17 @@ public struct S1lentGramSettingsView: View {
     public var body: some View {
         NavigationStack {
             Form {
+                Section("Аккаунт") {
+                    NavigationLink {
+                        S1lentGramTelegramSetupView()
+                    } label: {
+                        Label("Подключение Telegram", systemImage: "paperplane")
+                    }
+                    Text("Настройка API приложения. Вход в аккаунт появится после подключения TDLib.")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+
                 Section("Цвет интерфейса") {
                     ColorPicker("Основной цвет S1lentGram", selection: accentBinding, supportsOpacity: false)
                     HStack {
