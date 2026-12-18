@@ -1,8 +1,8 @@
-# SilentGramCore
+# S1lentGramCore
 
 Initial Swift package foundation for the iOS client.
 
-- `SilentGramPlugin`: plugin metadata and enabled state.
+- `S1lentGramPlugin`: plugin metadata and enabled state.
 - `PluginStore`: in-memory plugin registry.
 - `PluginRuntime`: JavaScriptCore execution context on Apple platforms.
 
