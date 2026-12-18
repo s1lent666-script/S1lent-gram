@@ -25,7 +25,7 @@ A `.plugin` file is a single UTF-8 JSON document with a manifest and JavaScript 
 - `manifest.id` is a unique identifier without whitespace.
 - `name`, `version`, and `description` are display metadata.
 - `isEnabled` is optional and defaults to `true`.
-- `settings` is optional. Each setting has a unique `id`, a visible `title`, a `kind`, and an optional `defaultValue`.
+- `settings` is optional. Each setting has a unique `id`, a visible `title`, a `kind`, and an optional `defaultValue`. If omitted, text defaults to an empty string, toggles to `"false"`, and selects to their first option.
 - Supported kinds: `text` (text input), `toggle` (boolean switch stored as `"true"` / `"false"`), and `select` (picker with a non-empty `options` array).
 - User values are saved in `manifest.settingValues` and restored on next launch.
 
@@ -35,8 +35,9 @@ The global `RedGramPlugin` object may define `onStart(api)` and `onStop()`.
 
 - `api.log(message)` writes to the app log.
 - `api.settings` is a read-only-by-convention object containing the saved settings for this plugin. Example: `api.settings.nickname`.
+- Optional `onSettingsChanged(api)` is called when a user changes a setting while the plugin is active.
 
-The app currently exposes no Telegram account, message, network, or filesystem API to plugins. Changing a setting saves it to disk; the plugin currently reads the values when its JavaScript context starts, so disable and re-enable a plugin to reload changed values.
+The app currently exposes no Telegram account, message, network, or filesystem API to plugins. Changing a setting saves it to disk, updates the active JavaScript API immediately, and calls `onSettingsChanged(api)` when defined.
 
 ## Security and implementation boundary
 
