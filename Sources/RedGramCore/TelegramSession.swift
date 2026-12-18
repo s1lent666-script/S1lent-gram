@@ -1,4 +1,5 @@
 import Foundation
+import Combine
 import Security
 import TDLibKit
 
@@ -19,6 +20,9 @@ public final class S1lentGramTelegramSession: ObservableObject {
     @Published public var phoneNumber = ""
     @Published public var code = ""
     @Published public var password = ""
+    @Published public private(set) var chats: [S1lentGramChat] = []
+    @Published public private(set) var messagesByChat: [Int64: [S1lentGramMessage]] = [:]
+    @Published public private(set) var isLoadingChats = false
 
     private var manager: TDLibClientManager?
     private var client: TDLibClient?
@@ -44,10 +48,22 @@ public final class S1lentGramTelegramSession: ObservableObject {
             manager = newManager
             let newClient = newManager.createClient { [weak self] data, client in
                 guard let update = try? client.decoder.decode(Update.self, from: data) else { return }
-                guard case .updateAuthorizationState(let authorizationUpdate) = update else { return }
-                let authorizationState = authorizationUpdate.authorizationState
                 Task { @MainActor [weak self] in
-                    await self?.handle(authorizationState, client: client, apiID: apiID, apiHash: apiHash, paths: paths, key: key)
+                    guard let self else { return }
+                    switch update {
+                    case .updateAuthorizationState(let value):
+                        await self.handle(value.authorizationState, client: client, apiID: apiID, apiHash: apiHash, paths: paths, key: key)
+                    case .updateNewChat(let value):
+                        self.upsertChat(value.chat)
+                    case .updateChatTitle(let value):
+                        self.updateChatTitle(value.chatId, title: value.title)
+                    case .updateChatLastMessage(let value):
+                        await self.refreshChat(value.chatId, client: client)
+                    case .updateNewMessage(let value):
+                        self.appendMessage(value.message)
+                    default:
+                        break
+                    }
                 }
             }
             client = newClient
@@ -135,6 +151,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
             step = .waitingForPassword
         case .authorizationStateReady:
             step = .ready
+            await loadChats(using: client)
         case .authorizationStateWaitEmailAddress:
             step = .unsupported("Telegram запрашивает адрес электронной почты. Этот вариант авторизации пока не реализован.")
         case .authorizationStateWaitEmailCode:
@@ -147,6 +164,114 @@ public final class S1lentGramTelegramSession: ObservableObject {
             step = .unsupported("Telegram требует подтверждение Premium для продолжения входа.")
         case .authorizationStateLoggingOut, .authorizationStateClosing, .authorizationStateClosed:
             step = .notStarted
+        }
+    }
+
+    public func loadChats() async {
+        guard let client else { return }
+        await loadChats(using: client)
+    }
+
+    private func loadChats(using client: TDLibClient) async {
+        guard !isLoadingChats else { return }
+        isLoadingChats = true
+        defer { isLoadingChats = false }
+        do {
+            let result = try await client.getChats(chatList: .chatListMain, limit: 100)
+            var loaded: [S1lentGramChat] = []
+            for chatID in result.chatIds {
+                if let chat = try? await client.getChat(chatId: chatID) {
+                    loaded.append(Self.makeChat(chat))
+                }
+            }
+            chats = loaded
+        } catch {
+            step = .failed("Не удалось загрузить список чатов: \(error.localizedDescription)")
+        }
+    }
+
+    public func loadMessages(for chat: S1lentGramChat) async {
+        guard let client, let chatID = Int64(chat.id) else { return }
+        do {
+            let result = try await client.getChatHistory(chatId: chatID, fromMessageId: 0, limit: 50, offset: 0, onlyLocal: false)
+            messagesByChat[chatID] = (result.messages ?? []).sorted { $0.date < $1.date }.map(Self.makeMessage)
+        } catch {
+            step = .failed("Не удалось загрузить сообщения: \(error.localizedDescription)")
+        }
+    }
+
+    public func sendMessage(_ text: String, to chat: S1lentGramChat) async {
+        guard let client, let chatID = Int64(chat.id) else { return }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        let content = InputMessageContent.inputMessageText(InputMessageText(
+            clearDraft: true,
+            linkPreviewOptions: nil,
+            text: FormattedText(entities: [], text: trimmed)
+        ))
+        do {
+            let sent = try await client.sendMessage(chatId: chatID, inputMessageContent: content, options: nil, replyMarkup: nil, replyTo: nil, topicId: nil)
+            appendMessage(sent)
+        } catch {
+            step = .failed("Не удалось отправить сообщение: \(error.localizedDescription)")
+        }
+    }
+
+    private func refreshChat(_ chatID: Int64, client: TDLibClient) async {
+        if let chat = try? await client.getChat(chatId: chatID) { upsertChat(chat) }
+    }
+
+    private func updateChatTitle(_ chatID: Int64, title: String) {
+        guard let index = chats.firstIndex(where: { $0.id == String(chatID) }) else { return }
+        chats[index].title = title
+    }
+
+    private func upsertChat(_ chat: TDLibKit.Chat) {
+        let value = Self.makeChat(chat)
+        if let index = chats.firstIndex(where: { $0.id == value.id }) { chats[index] = value }
+        else { chats.append(value) }
+        chats.sort { $0.timestamp > $1.timestamp }
+    }
+
+    private func appendMessage(_ message: TDLibKit.Message) {
+        let value = Self.makeMessage(message)
+        var current = messagesByChat[message.chatId] ?? []
+        if let index = current.firstIndex(where: { $0.id == value.id }) { current[index] = value }
+        else { current.append(value) }
+        current.sort { $0.date < $1.date }
+        messagesByChat[message.chatId] = current
+        if let index = chats.firstIndex(where: { $0.id == String(message.chatId) }) {
+            chats[index].lastMessage = Self.messagePreview(message)
+            chats[index].timestamp = Date(timeIntervalSince1970: TimeInterval(message.date))
+        }
+    }
+
+    private static func makeChat(_ chat: TDLibKit.Chat) -> S1lentGramChat {
+        S1lentGramChat(
+            id: String(chat.id),
+            title: chat.title,
+            lastMessage: chat.lastMessage.map(messagePreview) ?? "Нет сообщений",
+            timestamp: Date(timeIntervalSince1970: TimeInterval(chat.lastMessage?.date ?? 0)),
+            unreadCount: chat.unreadCount,
+            isPinned: chat.positions.contains { $0.isPinned }
+        )
+    }
+
+    private static func makeMessage(_ message: TDLibKit.Message) -> S1lentGramMessage {
+        S1lentGramMessage(id: message.id, text: messagePreview(message), date: Date(timeIntervalSince1970: TimeInterval(message.date)), isOutgoing: message.isOutgoing)
+    }
+
+    private static func messagePreview(_ message: TDLibKit.Message) -> String {
+        switch message.content {
+        case .messageText(let value): return value.text.text
+        case .messagePhoto: return "Фото"
+        case .messageVideo: return "Видео"
+        case .messageVoiceNote: return "Голосовое сообщение"
+        case .messageAudio: return "Аудио"
+        case .messageDocument: return "Файл"
+        case .messageSticker: return "Стикер"
+        case .messageAnimation: return "GIF"
+        default: return "Сообщение"
         }
     }
 

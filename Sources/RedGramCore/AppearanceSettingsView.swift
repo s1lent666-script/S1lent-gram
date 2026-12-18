@@ -3,11 +3,13 @@ import UniformTypeIdentifiers
 
 public struct S1lentGramSettingsView: View {
     @ObservedObject private var appearance: S1lentGramAppearance
+    @ObservedObject private var telegramSession: S1lentGramTelegramSession
     @State private var isFontImporterPresented = false
     @State private var message: String?
 
-    public init(appearance: S1lentGramAppearance) {
+    public init(appearance: S1lentGramAppearance, telegramSession: S1lentGramTelegramSession) {
         self.appearance = appearance
+        self.telegramSession = telegramSession
     }
 
     private var accentBinding: Binding<Color> {
@@ -27,7 +29,7 @@ public struct S1lentGramSettingsView: View {
                         Label("API credentials", systemImage: "key.horizontal")
                     }
                     NavigationLink {
-                        S1lentGramTelegramLoginView()
+                        S1lentGramTelegramLoginView(session: telegramSession)
                     } label: {
                         Label("Войти в Telegram", systemImage: "paperplane")
                     }

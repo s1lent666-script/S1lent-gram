@@ -1,9 +1,11 @@
 import SwiftUI
 
 public struct S1lentGramTelegramLoginView: View {
-    @StateObject private var session = S1lentGramTelegramSession()
+    @ObservedObject private var session: S1lentGramTelegramSession
 
-    public init() {}
+    public init(session: S1lentGramTelegramSession) {
+        self.session = session
+    }
 
     public var body: some View {
         Form {
@@ -61,7 +63,7 @@ public struct S1lentGramTelegramLoginView: View {
                 Section {
                     Label("Telegram авторизован.", systemImage: "checkmark.seal.fill")
                         .foregroundStyle(.green)
-                    Text("Следующий этап — загрузка списка чатов и сообщений.")
+                    Text("Список чатов загружен: \(session.chats.count). Перейди во вкладку «Чаты».")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             case .unsupported(let detail):

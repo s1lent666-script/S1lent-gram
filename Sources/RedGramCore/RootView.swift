@@ -4,16 +4,19 @@ public struct S1lentGramRootView: View {
     @StateObject private var pluginStore: PluginStore
     @StateObject private var appearance: S1lentGramAppearance
     @StateObject private var motion = S1lentGramMotionController()
+    @StateObject private var telegramSession: S1lentGramTelegramSession
     private let chats: [S1lentGramChat]
 
     public init(
         chats: [S1lentGramChat] = [],
         pluginStore: PluginStore = PluginStore(),
-        appearance: S1lentGramAppearance = S1lentGramAppearance()
+        appearance: S1lentGramAppearance = S1lentGramAppearance(),
+        telegramSession: S1lentGramTelegramSession = S1lentGramTelegramSession()
     ) {
         self.chats = chats
         _pluginStore = StateObject(wrappedValue: pluginStore)
         _appearance = StateObject(wrappedValue: appearance)
+        _telegramSession = StateObject(wrappedValue: telegramSession)
     }
 
     public var body: some View {
@@ -21,11 +24,11 @@ public struct S1lentGramRootView: View {
             Color(uiColor: .systemBackground).ignoresSafeArea()
             if !appearance.gravityEnabled || !motion.isScattered {
                 TabView {
-                S1lentGramChatListView(chats: chats, accentColor: appearance.accentColor)
+                S1lentGramChatListView(chats: telegramSession.chats.isEmpty ? chats : telegramSession.chats, accentColor: appearance.accentColor, telegramSession: telegramSession)
                     .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
                 S1lentGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
                     .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
-                S1lentGramSettingsView(appearance: appearance)
+                S1lentGramSettingsView(appearance: appearance, telegramSession: telegramSession)
                     .tabItem { Label("Настройки", systemImage: "gearshape.fill") }
                 }
                 .tint(appearance.accentColor)

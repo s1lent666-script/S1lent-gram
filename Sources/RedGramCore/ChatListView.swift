@@ -4,12 +4,14 @@ public struct S1lentGramChatListView: View {
     private let chats: [S1lentGramChat]
     private let accentColor: Color
     private let onSelect: (S1lentGramChat) -> Void
+    private let telegramSession: S1lentGramTelegramSession
     @State private var searchText = ""
 
-    public init(chats: [S1lentGramChat], accentColor: Color = .red, onSelect: @escaping (S1lentGramChat) -> Void = { _ in }) {
+    public init(chats: [S1lentGramChat], accentColor: Color = .red, onSelect: @escaping (S1lentGramChat) -> Void = { _ in }, telegramSession: S1lentGramTelegramSession) {
         self.chats = chats
         self.accentColor = accentColor
         self.onSelect = onSelect
+        self.telegramSession = telegramSession
     }
 
     private var visibleChats: [S1lentGramChat] {
@@ -46,7 +48,7 @@ public struct S1lentGramChatListView: View {
                 } else {
                     List(visibleChats) { chat in
                         NavigationLink {
-                            S1lentGramChatDetailView(chat: chat, accentColor: accentColor)
+                            S1lentGramChatDetailView(chat: chat, accentColor: accentColor, session: telegramSession)
                                 .onAppear { onSelect(chat) }
                         } label: {
                             HStack(spacing: 12) {

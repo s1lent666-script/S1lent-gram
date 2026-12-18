@@ -17,3 +17,17 @@ public struct S1lentGramChat: Identifiable, Equatable {
         self.isPinned = isPinned
     }
 }
+
+public struct S1lentGramMessage: Identifiable, Equatable {
+    public let id: Int64
+    public var text: String
+    public var date: Date
+    public var isOutgoing: Bool
+
+    public init(id: Int64, text: String, date: Date, isOutgoing: Bool) {
+        self.id = id
+        self.text = text
+        self.date = date
+        self.isOutgoing = isOutgoing
+    }
+}
