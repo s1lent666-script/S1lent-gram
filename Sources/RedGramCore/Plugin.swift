@@ -134,9 +134,11 @@ public struct S1lentGramPluginPackage: Codable {
                     (setting.kind != .select || optionsAreValid)
             }
 
-        let knownSettings = Dictionary(uniqueKeysWithValues: manifest.settings.map { ($0.id, $0) })
         let savedValuesAreValid = manifest.settingValues.allSatisfy { key, value in
-            guard let setting = knownSettings[key], value.count <= 4096 else { return false }
+            // Use a linear lookup here: constructing a Dictionary before duplicate IDs
+            // are rejected could trap on a malicious package with repeated setting IDs.
+            guard let setting = manifest.settings.first(where: { $0.id == key }),
+                  value.count <= 4096 else { return false }
             switch setting.kind {
             case .text:
                 return true
