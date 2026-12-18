@@ -28,13 +28,21 @@ public struct S1lentGramChatListView: View {
         NavigationStack {
             Group {
                 if visibleChats.isEmpty {
-                    ContentUnavailableView(
-                        searchText.isEmpty ? "Пока нет чатов" : "Ничего не найдено",
-                        systemImage: searchText.isEmpty ? "bubble.left.and.bubble.right" : "magnifyingglass",
-                        description: Text(searchText.isEmpty
+                    VStack(spacing: 10) {
+                        Image(systemName: searchText.isEmpty ? "bubble.left.and.bubble.right" : "magnifyingglass")
+                            .font(.system(size: 34))
+                            .foregroundStyle(.secondary)
+                        Text(searchText.isEmpty ? "Пока нет чатов" : "Ничего не найдено")
+                            .font(.headline)
+                        Text(searchText.isEmpty
                             ? "Когда подключим Telegram, здесь появятся твои переписки."
                             : "Попробуй изменить поисковый запрос.")
-                    )
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .padding(24)
                 } else {
                     List(visibleChats) { chat in
                         Button { onSelect(chat) } label: {
