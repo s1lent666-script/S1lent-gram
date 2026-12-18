@@ -7,16 +7,17 @@ public struct S1lentGramRootView: View {
     @StateObject private var telegramSession: S1lentGramTelegramSession
     private let chats: [S1lentGramChat]
 
+    @MainActor
     public init(
         chats: [S1lentGramChat] = [],
-        pluginStore: PluginStore = PluginStore(),
-        appearance: S1lentGramAppearance = S1lentGramAppearance(),
-        telegramSession: S1lentGramTelegramSession = S1lentGramTelegramSession()
+        pluginStore: PluginStore? = nil,
+        appearance: S1lentGramAppearance? = nil,
+        telegramSession: S1lentGramTelegramSession? = nil
     ) {
         self.chats = chats
-        _pluginStore = StateObject(wrappedValue: pluginStore)
-        _appearance = StateObject(wrappedValue: appearance)
-        _telegramSession = StateObject(wrappedValue: telegramSession)
+        _pluginStore = StateObject(wrappedValue: pluginStore ?? PluginStore())
+        _appearance = StateObject(wrappedValue: appearance ?? S1lentGramAppearance())
+        _telegramSession = StateObject(wrappedValue: telegramSession ?? S1lentGramTelegramSession())
     }
 
     public var body: some View {
@@ -24,7 +25,7 @@ public struct S1lentGramRootView: View {
             Color(uiColor: .systemBackground).ignoresSafeArea()
             if !appearance.gravityEnabled || !motion.isScattered {
                 TabView {
-                S1lentGramChatListView(chats: telegramSession.chats.isEmpty ? chats : telegramSession.chats, accentColor: appearance.accentColor, telegramSession: telegramSession)
+                S1lentGramChatListView(chats: telegramSession.step == .ready ? telegramSession.chats : chats, accentColor: appearance.accentColor, telegramSession: telegramSession)
                     .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
                 S1lentGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
                     .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }

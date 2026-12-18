@@ -23,14 +23,33 @@ public final class S1lentGramTelegramSession: ObservableObject {
     @Published public private(set) var chats: [S1lentGramChat] = []
     @Published public private(set) var messagesByChat: [Int64: [S1lentGramMessage]] = [:]
     @Published public private(set) var isLoadingChats = false
+    @Published public private(set) var errorMessage: String?
 
     private var manager: TDLibClientManager?
     private var client: TDLibClient?
     private var didSendParameters = false
+    private var authConfiguration: (apiID: Int, apiHash: String, paths: (database: URL, files: URL), key: Data)?
 
     public init() {}
 
     public func start() async {
+        if let client, let configuration = authConfiguration {
+            step = .starting
+            do {
+                let state = try await client.getAuthorizationState()
+                await handle(
+                    state,
+                    client: client,
+                    apiID: configuration.apiID,
+                    apiHash: configuration.apiHash,
+                    paths: configuration.paths,
+                    key: configuration.key
+                )
+            } catch {
+                step = .failed(error.localizedDescription)
+            }
+            return
+        }
         guard client == nil else { return }
         guard let apiIDText = S1lentGramCredentialStore.read(account: "telegram.api_id"),
               let apiID = Int(apiIDText),
@@ -67,6 +86,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
                 }
             }
             client = newClient
+            authConfiguration = (apiID: apiID, apiHash: apiHash, paths: paths, key: key)
             let state = try await newClient.getAuthorizationState()
             await handle(state, client: newClient, apiID: apiID, apiHash: apiHash, paths: paths, key: key)
         } catch {
@@ -78,13 +98,14 @@ public final class S1lentGramTelegramSession: ObservableObject {
         guard let client else { return }
         let value = phoneNumber.trimmingCharacters(in: .whitespacesAndNewlines)
         guard value.hasPrefix("+"), value.filter(\.isNumber).count >= 8 else {
-            step = .failed("Введи номер телефона в международном формате, начиная с +.")
+            errorMessage = "Введи номер телефона в международном формате, начиная с +."
             return
         }
+        errorMessage = nil
         do {
             try await client.setAuthenticationPhoneNumber(phoneNumber: value, settings: nil)
         } catch {
-            step = .failed(error.localizedDescription)
+            errorMessage = error.localizedDescription
         }
     }
 
@@ -92,22 +113,24 @@ public final class S1lentGramTelegramSession: ObservableObject {
         guard let client else { return }
         let value = code.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return }
+        errorMessage = nil
         do {
             try await client.checkAuthenticationCode(code: value)
             code = ""
         } catch {
-            step = .failed(error.localizedDescription)
+            errorMessage = error.localizedDescription
         }
     }
 
     public func submitPassword() async {
         guard let client else { return }
         guard !password.isEmpty else { return }
+        errorMessage = nil
         do {
             try await client.checkAuthenticationPassword(password: password)
             password = ""
         } catch {
-            step = .failed(error.localizedDescription)
+            errorMessage = error.localizedDescription
         }
     }
 
@@ -119,6 +142,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
         paths: (database: URL, files: URL),
         key: Data
     ) async {
+        errorMessage = nil
         switch state {
         case .authorizationStateWaitTdlibParameters:
             guard !didSendParameters else { return }
@@ -141,26 +165,27 @@ public final class S1lentGramTelegramSession: ObservableObject {
                     useTestDc: false
                 )
             } catch {
+                didSendParameters = false
                 step = .failed(error.localizedDescription)
             }
         case .authorizationStateWaitPhoneNumber:
             step = .waitingForPhone
-        case .authorizationStateWaitCode:
+        case .authorizationStateWaitCode(_):
             step = .waitingForCode
-        case .authorizationStateWaitPassword:
+        case .authorizationStateWaitPassword(_):
             step = .waitingForPassword
         case .authorizationStateReady:
             step = .ready
             await loadChats(using: client)
-        case .authorizationStateWaitEmailAddress:
+        case .authorizationStateWaitEmailAddress(_):
             step = .unsupported("Telegram запрашивает адрес электронной почты. Этот вариант авторизации пока не реализован.")
-        case .authorizationStateWaitEmailCode:
+        case .authorizationStateWaitEmailCode(_):
             step = .unsupported("Telegram отправил код на почту. Ввод почтового кода пока не реализован.")
-        case .authorizationStateWaitRegistration:
+        case .authorizationStateWaitRegistration(_):
             step = .unsupported("Для этого номера требуется регистрация нового аккаунта. Этот шаг пока не реализован.")
-        case .authorizationStateWaitOtherDeviceConfirmation:
+        case .authorizationStateWaitOtherDeviceConfirmation(_):
             step = .unsupported("Telegram ожидает подтверждение входа на другом устройстве.")
-        case .authorizationStateWaitPremiumPurchase:
+        case .authorizationStateWaitPremiumPurchase(_):
             step = .unsupported("Telegram требует подтверждение Premium для продолжения входа.")
         case .authorizationStateLoggingOut, .authorizationStateClosing, .authorizationStateClosed:
             step = .notStarted
@@ -186,7 +211,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
             }
             chats = loaded
         } catch {
-            step = .failed("Не удалось загрузить список чатов: \(error.localizedDescription)")
+            errorMessage = "Не удалось загрузить список чатов: \(error.localizedDescription)"
         }
     }
 
@@ -196,7 +221,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
             let result = try await client.getChatHistory(chatId: chatID, fromMessageId: 0, limit: 50, offset: 0, onlyLocal: false)
             messagesByChat[chatID] = (result.messages ?? []).sorted { $0.date < $1.date }.map(Self.makeMessage)
         } catch {
-            step = .failed("Не удалось загрузить сообщения: \(error.localizedDescription)")
+            errorMessage = "Не удалось загрузить сообщения: \(error.localizedDescription)"
         }
     }
 
@@ -213,7 +238,7 @@ public final class S1lentGramTelegramSession: ObservableObject {
             let sent = try await client.sendMessage(chatId: chatID, inputMessageContent: content, options: nil, replyMarkup: nil, replyTo: nil, topicId: nil)
             appendMessage(sent)
         } catch {
-            step = .failed("Не удалось отправить сообщение: \(error.localizedDescription)")
+            errorMessage = "Не удалось отправить сообщение: \(error.localizedDescription)"
         }
     }
 
