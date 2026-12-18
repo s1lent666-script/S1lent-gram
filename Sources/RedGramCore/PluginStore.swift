@@ -52,7 +52,9 @@ public final class PluginStore: ObservableObject {
                 name: package.manifest.name,
                 version: package.manifest.version,
                 description: package.manifest.description,
-                isEnabled: enabled
+                isEnabled: enabled,
+                settings: package.manifest.settings,
+                settingValues: package.manifest.settingValues
             )
             let updatedPackage = RedGramPluginPackage(manifest: updatedManifest, source: package.source)
 
@@ -77,6 +79,42 @@ public final class PluginStore: ObservableObject {
             }
             lastError = error.localizedDescription
             NSLog("RedGram plugin toggle failed: %@", error.localizedDescription)
+        }
+    }
+
+    public func settingValue(for pluginID: String, key: String) -> String {
+        guard let plugin = plugins.first(where: { $0.id == pluginID }),
+              let definition = plugin.settings.first(where: { $0.id == key }) else { return "" }
+        return plugin.settingValues[key] ?? definition.defaultValue
+    }
+
+    public func setSettingValue(_ value: String, for pluginID: String, key: String) {
+        guard let index = plugins.firstIndex(where: { $0.id == pluginID }),
+              plugins[index].settings.contains(where: { $0.id == key }) else { return }
+
+        do {
+            let file = try pluginFile(for: pluginID)
+            let data = try Data(contentsOf: file)
+            let package = try RedGramPluginPackage.decode(data)
+            var values = package.manifest.settingValues
+            values[key] = value
+            let manifest = RedGramPlugin(
+                id: package.manifest.id,
+                name: package.manifest.name,
+                version: package.manifest.version,
+                description: package.manifest.description,
+                isEnabled: package.manifest.isEnabled,
+                settings: package.manifest.settings,
+                settingValues: values
+            )
+            let updated = RedGramPluginPackage(manifest: manifest, source: package.source)
+            let encoded = try JSONEncoder().encode(updated)
+            try encoded.write(to: file, options: .atomic)
+            plugins[index].settingValues = values
+            lastError = nil
+        } catch {
+            lastError = error.localizedDescription
+            NSLog("RedGram plugin setting save failed: %@", error.localizedDescription)
         }
     }
 
@@ -127,7 +165,9 @@ public final class PluginStore: ObservableObject {
                         name: package.manifest.name,
                         version: package.manifest.version,
                         description: package.manifest.description,
-                        isEnabled: false
+                        isEnabled: false,
+                        settings: package.manifest.settings,
+                        settingValues: package.manifest.settingValues
                     )
                     if let index = plugins.firstIndex(where: { $0.id == package.manifest.id }) {
                         plugins[index].isEnabled = false
