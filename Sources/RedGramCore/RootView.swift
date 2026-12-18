@@ -24,7 +24,7 @@ public struct S1lentGramRootView: View {
             Color(uiColor: .systemBackground).ignoresSafeArea()
             if !appearance.gravityEnabled || !motion.isScattered {
                 TabView {
-                S1lentGramChatListView(chats: telegramSession.chats.isEmpty ? chats : telegramSession.chats, accentColor: appearance.accentColor, telegramSession: telegramSession)
+                S1lentGramChatListView(chats: telegramSession.step == .ready ? telegramSession.chats : chats, accentColor: appearance.accentColor, telegramSession: telegramSession)
                     .tabItem { Label("Чаты", systemImage: "bubble.left.and.bubble.right.fill") }
                 S1lentGramPluginManagerView(store: pluginStore, accentColor: appearance.accentColor)
                     .tabItem { Label("Плагины", systemImage: "puzzlepiece.extension") }
