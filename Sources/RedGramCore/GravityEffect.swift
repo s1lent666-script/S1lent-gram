@@ -94,11 +94,9 @@ public struct RedGramGravityOverlay: View {
                                    with: .color(Color(uiColor: .secondarySystemBackground).opacity(0.92)))
                         piece.stroke(Path(roundedRect: local, cornerRadius: 9),
                                      with: .color(.white.opacity(0.24)), lineWidth: 1)
-                        piece.draw(
-                            Text(Image(systemName: fragment.symbol))
-                                .font(.system(size: 14, weight: .semibold))
-                                .foregroundColor(.red),
-                            at: CGPoint(x: local.minX + 15, y: local.midY)
+                        piece.fill(
+                            Path(ellipseIn: CGRect(x: local.minX + 9, y: local.midY - 5, width: 10, height: 10)),
+                            with: .color(.red.opacity(0.9))
                         )
                     }
                 }
